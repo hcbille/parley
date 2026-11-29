@@ -1,0 +1,1068 @@
+/* ==========================================================================
+   Parley: chat themes for T3 Code
+   Install: python3 install.py   (see README.md)
+
+   Layout
+     1. Tokens        every colour, size and text, in one place
+                      (app-wide colours live in colours.json beside this file)
+     2. Animations    keyframes (must be at the top level, outside the blocks)
+     3. Whole app     background texture, for every project and settings
+     4. Default chat  the chat style for every project except the messenger ones
+     5. Messenger     the messaging-app look, for the projects you name
+     6. Project names filled in by the installer
+
+   Each part is one block; each feature inside it is a lettered section.
+   The installer replaces MESSENGER_PROJECTS and MESSENGER_NAMES with your
+   projects (or drops parts 5 and 6 when you name none), so this file is a
+   template: install it with install.py rather than pasting it.
+
+   Change a colour or a text:  edit part 1.
+   Remove a feature:           delete its lettered section.
+   ========================================================================== */
+
+
+/* 1. Tokens ================================================================ */
+
+:root {
+  /* Palette: the installer fills these in from the palette and accent you
+     pick (see palettes.json). The values here are the default: Solarized
+     Dark with a cyan accent. Every colour below is built from them. */
+  --palette-background: #002b36;   /* chat background */
+  --palette-surface:    #073642;   /* panels, the agent's bubbles */
+  --palette-subtle:     #586e75;   /* faint text and lines */
+  --palette-muted:      #657b83;   /* secondary text */
+  --palette-text:       #839496;   /* body text */
+  --palette-strong:     #93a1a1;   /* emphasised text, text in your bubbles */
+  --palette-bright:     #fdf6e3;   /* text on strong highlights */
+  --palette-yellow: #b58900;  --palette-orange: #cb4b16;  --palette-red:  #dc322f;  --palette-magenta: #d33682;
+  --palette-violet: #6c71c4;  --palette-blue:   #268bd2;  --palette-cyan: #2aa198;  --palette-green:   #859900;
+  --palette-accent: #2aa198;       /* your bubbles, links, the send button */
+  --palette-shadow: rgb(0 0 0 / 0.45);   /* under bubbles */
+
+  /* Whole app ----------------------------------------------------------- */
+  --app-texture:      none;    /* behind every chat, the new chat screen and settings; the files in textures/ set it */
+  --app-texture-size: auto;
+
+  /* Steps (default chat and the messenger's work log): icon colour per type */
+  --step-command:   var(--palette-green);
+  --step-edit:      var(--palette-orange);
+  --step-search:    var(--palette-violet);
+  --step-other:     var(--palette-blue);       /* MCP and other tools */
+  --step-agent:     var(--palette-magenta);    /* subagents */
+  --step-error:     var(--palette-red);
+
+  /* Default chat (part 4): colours ---------------------------------------- */
+  --default-chat-me:        color-mix(in srgb, var(--palette-accent) 24%, var(--palette-surface));   /* your bubbles */
+  --default-chat-text:      var(--palette-strong);                                            /* text in your bubbles */
+  --default-chat-shadow:    drop-shadow(0 1px 0.5px var(--palette-shadow));                  /* under your bubbles */
+  --default-chat-rule:      color-mix(in srgb, var(--palette-accent) 45%, transparent);        /* line beside replies */
+  --default-chat-meta:      var(--palette-muted);                                           /* "Worked for…", "Working for…", dots */
+  --default-chat-divider:   var(--palette-surface);                                           /* lines either side of "Worked for…" */
+  --default-chat-card:      color-mix(in srgb, var(--palette-surface) 55%, transparent);      /* step cards */
+  --default-chat-card-line: color-mix(in srgb, var(--palette-subtle) 30%, var(--palette-surface));  /* their border */
+  --default-chat-step-line: color-mix(in srgb, var(--palette-subtle) 22%, var(--palette-surface));  /* between steps in a card */
+  --default-chat-accent:    var(--palette-accent);                                             /* icon in a card's header */
+  --default-chat-thought:   var(--palette-subtle);                                           /* thoughts */
+
+  /* Default chat: sizes and spacing --------------------------------------- */
+  --default-chat-bubble-radius:  18px;
+  --default-chat-bubble-corner:  4px;            /* where bubbles of one group meet */
+  --default-chat-bubble-padding: 8px 12px 7px;
+  --default-chat-rule-width:     2px;
+  --default-chat-rule-gap:       12px;           /* between the line and the reply */
+  --default-chat-time-gap:       8px;            /* between your bubble and its hover time */
+  --default-chat-card-width:     440px;          /* step cards (capped at the column) */
+  --default-chat-card-radius:    10px;
+  --default-chat-card-gap:       6px;            /* between cards */
+  --default-chat-card-text:      12.5px;
+  --default-chat-label-size:     12px;           /* "Worked for…", "Working for…" */
+  --default-chat-composer-radius: 20px;
+
+  /* Default chat: texts --------------------------------------------------- */
+  --default-chat-time-separator: "·";            /* between "Worked for 1m 12s" and its time */
+
+  /* Messenger (part 5): colours ------------------------------------------ */
+  --messenger-me:        color-mix(in srgb, var(--palette-accent) 24%, var(--palette-surface));    /* your bubbles */
+  --messenger-them:      var(--palette-surface);                                            /* the agent's bubbles, typing bubble */
+  --messenger-text:      var(--palette-strong);                                             /* text in your bubbles */
+  --messenger-meta:      color-mix(in srgb, var(--palette-subtle) 50%, var(--palette-text));  /* times, typing dots */
+  --messenger-typing:    var(--palette-accent);                                              /* "typing…" in the header */
+  --messenger-wallpaper: color-mix(in srgb, var(--palette-text) 9%, transparent);         /* dots behind the chat */
+  --messenger-texture:   radial-gradient(circle, var(--messenger-wallpaper) 1px, transparent 1.5px);  /* background; texture themes replace it */
+  --messenger-avatar:    var(--palette-orange);                                            /* fallback avatar letters */
+  --messenger-avatar-bg: color-mix(in srgb, var(--palette-orange) 22%, var(--palette-surface));  /* avatar circles */
+  --messenger-model:     var(--messenger-meta);                                             /* model name in the composer */
+  --messenger-shadow:    drop-shadow(0 1px 0.5px var(--palette-shadow));                   /* under bubbles and their tails */
+  --messenger-worklog-card:   color-mix(in srgb, var(--palette-surface) 55%, transparent);  /* tool call cards (section L) */
+  --messenger-worklog-line:   color-mix(in srgb, var(--palette-subtle) 30%, var(--palette-surface));  /* their border */
+  --messenger-worklog-dash:   color-mix(in srgb, var(--palette-text) 30%, transparent);   /* thought bubble outline */
+  --messenger-worklog-accent: var(--palette-accent);                                       /* tool icons, "work log" tag */
+  --messenger-worklog-scrollbar: var(--palette-subtle);                                  /* scrollbar in an open group, on hover */
+
+  /* Messenger: sizes and spacing ----------------------------------------- */
+  --messenger-column:          44rem;         /* chat column (messages and composer) */
+  --messenger-bubble-max:      70%;           /* widest a bubble gets */
+  --messenger-bubble-radius:   14px;
+  --messenger-bubble-corner:   4px;           /* the corner the tail sits on */
+  --messenger-tail-right: path("M0 0 C5 5 7 10 10 12 L0 12 Z");   /* your tail, 10x12, curves out to the right */
+  --messenger-tail-left:  path("M10 0 C5 5 3 10 0 12 L10 12 Z");  /* the agent's tail, mirrored */
+  --messenger-paragraph-gap:   0.4rem;        /* between paragraphs inside a bubble */
+  --messenger-gap-same:        3px;           /* between bubbles from the same sender */
+  --messenger-gap-switch:      14px;          /* when the sender changes */
+  --messenger-time-size:       11px;
+  --messenger-time-room:       126px;         /* long or attached messages of yours: space kept free on the last line for the time; fits the longest label, "yesterday at 12:59 pm" (118px) */
+  --messenger-time-gap:        10px;          /* the agent's bubbles: space between the last word and the time */
+  --messenger-time-drop:       5px;           /* the agent's bubbles: moves the time down onto the text's baseline */
+  --messenger-wallpaper-size:  22px;          /* dot spacing */
+  --messenger-texture-size:    var(--messenger-wallpaper-size) var(--messenger-wallpaper-size);
+  --messenger-header-avatar:   30px;
+  --messenger-hero-avatar:     64px;          /* new chat screen */
+  --messenger-pill-radius:     26px;          /* composer */
+  --messenger-worklog-width:   460px;         /* tool call cards (capped at --messenger-bubble-max) */
+  --messenger-thought-inset-start: 6px;       /* thought bubble inside a group: lines up with the step icons */
+  --messenger-thought-inset-end:   22px;      /* ...and stops before the arrow column */
+
+  /* Messenger: texts ------------------------------------------------------ */
+  --messenger-name:          "";            /* the project's name and initials: set per project by the installer (part 6) */
+  --messenger-initials:      "";
+  --messenger-placeholder:   "Message " var(--messenger-name);   /* in the composer; strings in a row are joined */
+  --messenger-typing-text:   "typing…";       /* under the name in the header while the agent works */
+  --messenger-newchat-text:  "New chat";      /* new chat screen, under the name */
+  --messenger-avatar-text:   var(--messenger-initials);   /* new chat screen, only if the real icon can't be shown */
+  --messenger-worklog-text:  "work log";      /* tag after the name while the work log shows */
+  --messenger-thinking-text: "Thinking";      /* label on thoughts inside a group of steps */
+}
+
+
+/* 2. Animations ============================================================ */
+
+/* Typing dots: three dots rise one after another */
+@keyframes typing-wave {
+  0%, 60%, 100% { background-position: 0 4px, 8px 4px, 16px 4px; }
+  15%           { background-position: 0 0,   8px 4px, 16px 4px; }
+  30%           { background-position: 0 4px, 8px 0,   16px 4px; }
+  45%           { background-position: 0 4px, 8px 4px, 16px 0;   }
+}
+
+
+/* 3. Whole app ============================================================= */
+
+/* Background texture behind every chat (including the new chat screen) and
+   the settings page. None in the base theme; the texture themes set
+   --app-texture. The messenger's own background (Messenger C) uses
+   --messenger-texture. */
+[data-workspace-area="conversation"],
+[data-settings-page-scroll] {
+  background-image: var(--app-texture);
+  background-size: var(--app-texture-size);
+}
+
+
+/* 4. Default chat ========================================================== */
+
+/* Every project without its own block in part 5 gets this chat style,
+   between T3's default and the messenger look of part 5: your messages in rounded
+   bubbles, replies with a cyan line beside them, steps as small cards,
+   "Worked for…" as a divider, wave dots while working, and a rounder
+   composer. Only the look changes: the app's rows, buttons, folding and
+   hover times all still work.
+
+   It applies to every project except the messenger projects: the installer
+   puts their hooks in place of MESSENGER_PROJECTS (part 5 explains the
+   hook). Without messenger projects it applies everywhere. */
+:root:not(:has(MESSENGER_PROJECTS)) {
+
+  /* A. Your messages: rounded bubble, no tail. Where bubbles of one group
+        meet, their corners are small. (Only text bubbles: an image-only
+        message keeps the app's look.) */
+  & [data-user-message-bubble].bg-message {
+    padding: var(--default-chat-bubble-padding) !important;
+    border-radius: var(--default-chat-bubble-radius) !important;
+    background: var(--default-chat-me) !important;
+    color: var(--default-chat-text) !important;
+    filter: var(--default-chat-shadow);
+  }
+  & [data-user-message-bubble].bg-message.rounded-tr-md {
+    border-top-right-radius: var(--default-chat-bubble-corner) !important;
+  }
+  & [data-user-message-bubble].bg-message.rounded-br-md {
+    border-bottom-right-radius: var(--default-chat-bubble-corner) !important;
+  }
+
+  /* B. Your message's time: on hover, left of the bubble's bottom edge, so
+        it takes no room under the bubble. The copy and edit buttons come
+        with it. The app already puts the time of a bubble followed by
+        another one left of it, centred; it moves to the bottom edge too.
+        In a narrow chat (under 37rem) the app's own layout stays. */
+  & [data-message-role="user"] div:has(> [data-user-message-bubble]) {
+    position: relative;
+    anchor-scope: --chat-bubble;                                         /* each message's time finds its own bubble */
+  }
+  @container (min-width: 37rem) {
+    & [data-message-role="user"] [data-user-message-bubble] {
+      anchor-name: --chat-bubble;
+    }
+    & [data-message-role="user"] [data-user-message-bubble] ~ div.justify-end.pe-1 {   /* the time row */
+      position: absolute;
+      position-anchor: --chat-bubble;
+      right: anchor(left);
+      bottom: anchor(bottom);
+      width: max-content;
+      max-width: none;
+      margin-right: var(--default-chat-time-gap);
+      padding: 0 !important;
+    }
+    & [data-user-message-bubble] > div.absolute.end-full {              /* the app's time beside a grouped bubble */
+      top: auto !important;
+      bottom: 0;
+      translate: none !important;
+      transform: none !important;
+    }
+  }
+
+  /* C. Replies: a cyan line down the left side */
+  & [data-timeline-row-kind="message"][data-message-role="assistant"] > div {
+    padding-left: var(--default-chat-rule-gap) !important;
+    border-left: var(--default-chat-rule-width) solid var(--default-chat-rule);
+  }
+
+  /* D. Steps as cards. Each step or group of tool calls is a small card;
+        an opened group joins its header and its list into one card. Icons
+        are coloured by step type, commands are in monospace and thoughts
+        in italics. */
+  & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-toggle"], [data-timeline-row-kind="work-live"]) {
+    padding-bottom: var(--default-chat-card-gap) !important;
+  }
+  & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-toggle"], [data-timeline-row-kind="work-live"]):not(:has([data-v2-item-type="approval_request"])) > div {
+    width: min(100%, var(--default-chat-card-width));
+    padding: 3px 10px !important;
+    border-radius: var(--default-chat-card-radius);
+    border: 1px solid var(--default-chat-card-line);
+    background: var(--default-chat-card);
+    font-size: var(--default-chat-card-text);
+  }
+  & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-toggle"], [data-timeline-row-kind="work-live"]) > div :is(.text-sm, .text-secondary-label) {
+    font-size: var(--default-chat-card-text) !important;
+  }
+  & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-toggle"], [data-timeline-row-kind="work-live"]) > div svg {
+    color: var(--default-chat-accent) !important;
+  }
+
+  /* an opened group: header on top, steps below, one card */
+  & [data-timeline-row-kind="work-toggle"]:has(button[aria-expanded="true"]) {
+    padding-bottom: 0 !important;
+  }
+  & [data-timeline-row-kind="work-toggle"]:has(button[aria-expanded="true"]) > div {
+    border-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  & [data-timeline-row-kind="work"]:has([data-tool-group-scroll]) > div {
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  /* one step: thin line between steps, faint chevron, icon coloured by type */
+  & [data-timeline-row-kind] [data-work-entry-id] {
+    border-top: 1px solid var(--default-chat-step-line);
+  }
+  & [data-timeline-row-kind] [data-work-entry-id] > div:first-child > :nth-child(2) {
+    opacity: 0.45;
+  }
+  & [data-v2-item-type="command_execution"][data-work-entry-id] svg { color: var(--step-command) !important; }
+  & [data-v2-item-type="file_change"][data-work-entry-id] svg       { color: var(--step-edit) !important; }
+  & :is([data-v2-item-type="file_search"], [data-v2-item-type="web_search"])[data-work-entry-id] svg { color: var(--step-search) !important; }
+  & [data-v2-item-type="dynamic_tool"][data-work-entry-id] svg      { color: var(--step-other) !important; }
+  & [data-v2-item-type="subagent"][data-work-entry-id] svg          { color: var(--step-agent) !important; }
+  & [data-v2-item-type="error"][data-work-entry-id] svg             { color: var(--step-error) !important; }
+  & [data-v2-item-type="command_execution"][data-work-entry-id] .text-secondary-label {   /* commands in monospace */
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11.5px !important;
+  }
+  & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-live"]):has([data-v2-item-type="error"]) > div {   /* a failed step: red tint */
+    border-color: color-mix(in srgb, var(--step-error) 45%, transparent);
+    background: color-mix(in srgb, var(--step-error) 8%, var(--default-chat-card));
+  }
+
+  /* thoughts, in a group and on their own: italic and quieter */
+  & [data-v2-item-type="reasoning"][data-work-entry-id] .text-secondary-label,
+  & [data-timeline-row-kind="thinking"] > div :is(.text-sm, .text-secondary-label) {
+    font-style: italic;
+    color: var(--default-chat-thought) !important;
+  }
+
+  /* E. "Worked for…": a divider across the column with the label and its
+        time in the middle; the time always shows, after a dot */
+  & [data-timeline-row-kind="turn-fold"] > div {
+    padding: 4px 0 !important;
+    border-bottom: 0 !important;
+  }
+  & [data-timeline-row-kind="turn-fold"] > div > div {
+    justify-content: center;
+    gap: 8px !important;
+    font-size: var(--default-chat-label-size) !important;
+    color: var(--default-chat-meta) !important;
+  }
+  & [data-timeline-row-kind="turn-fold"] > div > div::before,
+  & [data-timeline-row-kind="turn-fold"] > div > div::after {              /* the lines */
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--default-chat-divider);
+  }
+  & [data-timeline-row-kind="turn-fold"] button {
+    font-size: var(--default-chat-label-size) !important;
+    color: var(--default-chat-meta) !important;
+  }
+  & [data-timeline-row-kind="turn-fold"] > div > div > :not(button) {    /* the time, normally shown on hover */
+    position: static !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+    font-size: var(--default-chat-label-size) !important;
+  }
+  & [data-timeline-row-kind="turn-fold"] > div > div > :not(button)::before {
+    content: var(--default-chat-time-separator);
+    margin-right: 8px;
+  }
+
+  /* F. "Working for…": three wave dots before the label */
+  & [data-timeline-row-kind="working"] > div {
+    border-bottom: 0 !important;
+  }
+  & [data-timeline-row-kind="working"] > div > div {
+    align-items: center !important;
+    gap: 10px !important;
+    font-size: var(--default-chat-label-size) !important;
+    color: var(--default-chat-meta) !important;
+  }
+  & [data-timeline-row-kind="working"] > div > div::before {
+    content: "";
+    flex: none;
+    width: 22px;
+    height: 10px;
+    background-image:
+      radial-gradient(circle, var(--default-chat-meta) 2.6px, transparent 3px),
+      radial-gradient(circle, var(--default-chat-meta) 2.6px, transparent 3px),
+      radial-gradient(circle, var(--default-chat-meta) 2.6px, transparent 3px);
+    background-size: 6px 6px;
+    background-repeat: no-repeat;
+    background-position: 0 4px, 8px 4px, 16px 4px;
+    animation: typing-wave 1.2s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & [data-timeline-row-kind="working"] > div > div::before { animation: none; }
+  }
+
+  /* G. Composer: rounder corners on all its layers (see Messenger H) and a
+        round send button; everything in it stays */
+  & [data-slot="composer-shell"],
+  & [data-slot="composer-shell"]::before,
+  & [data-slot="composer-host"],
+  & [data-slot="composer-host"]::before,
+  & [data-slot="composer-host"]::after,
+  & [data-chat-composer-main-surface],
+  & [data-chat-composer-main-surface]::after,
+  & [data-chat-composer-surface] {
+    border-radius: var(--default-chat-composer-radius) !important;
+  }
+  & [data-chat-composer-actions="right"] :is(button, [data-slot="button"]):not([data-chat-composer-footer-controls] *) {
+    border-radius: 999px !important;
+  }
+}
+
+/* 5. Messenger ============================================================== */
+
+/* The messenger look, for the projects you name when installing. The
+   installer puts one hook per project in place of MESSENGER_PROJECTS:
+     [aria-current="page"]:is([data-sidebar-parent*="<project id>"], [aria-label$=", <name>"]),
+     [data-draft-project-trigger] [aria-label="<name>"]
+   The sidebar marks the open thread with aria-current="page"; its row has
+   the project id in data-sidebar-parent (threads grouped in folders) and
+   ends its aria-label with ", <name>". A new thread has no row until its
+   first message, so the name on the new chat screen counts too. Every rule
+   nested inside applies only while one of those projects is open.
+
+   Work log switch: the thread details button in the chat header (or its
+   keyboard shortcut). Panel closed: the work log is hidden (section A).
+   Panel open: it is shown as chips between the bubbles (section L).
+   "Panel open" is written as
+     :has([data-thread-panel-toggle][aria-pressed="true"], [data-thread-panel-toggle] [aria-pressed="true"])
+   in sections A and L. */
+:root:has(MESSENGER_PROJECTS) {
+
+  /* A. Work log: hidden while the thread details panel is closed. Thoughts,
+        steps and the "Worked for…" line after each run. Only messages and
+        the live typing bubble (section G) stay. A row holding an approval
+        request stays visible so it can be answered. */
+  &:not(:has([data-thread-panel-toggle][aria-pressed="true"], [data-thread-panel-toggle] [aria-pressed="true"]))
+    [data-timeline-row-kind]:is(
+      [data-timeline-row-kind="work"],
+      [data-timeline-row-kind="work-live"],
+      [data-timeline-row-kind="work-toggle"],
+      [data-timeline-row-kind="thinking"],
+      [data-timeline-row-kind="turn-fold"]
+    ):not(:has([data-v2-item-type="approval_request"])) {
+    display: none !important;
+  }
+
+  /* B. Chat header: project icon as avatar, the project's name, and
+        "typing…" under the name while the agent works. The thread title and the "/" are hidden.
+        The avatar is the app's own project icon, so it follows the icon
+        you pick for the project. */
+  & [data-chat-header] li:first-child ~ li {
+    display: none !important;
+  }
+  & [data-chat-header] li:first-child button {
+    position: relative;
+    gap: 10px !important;
+    color: var(--foreground) !important;
+  }
+  & [data-chat-header] li:first-child button > :first-child {           /* avatar */
+    display: grid !important;
+    place-items: center;
+    width: var(--messenger-header-avatar) !important;
+    height: var(--messenger-header-avatar) !important;
+    border-radius: 50%;
+    overflow: hidden;
+    font-size: calc(var(--messenger-header-avatar) * 0.5);                    /* emoji icons */
+    background: var(--messenger-avatar-bg);
+  }
+  & [data-chat-header] li:first-child button > :first-child svg {
+    box-sizing: border-box;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 18%;
+    border-radius: 50%;
+  }
+  & [data-chat-header] li:first-child [data-slot="workspace-breadcrumb-text"] {   /* name */
+    font-size: 14px;
+    font-weight: 600;
+    transition: translate 0.2s ease;
+  }
+  & [data-chat-header] li:first-child button::after {                    /* status */
+    content: var(--messenger-typing-text);
+    position: absolute;
+    left: calc(var(--messenger-header-avatar) + 10px);
+    top: 50%;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--messenger-typing);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  &:has([data-timeline-row-kind="working"]) [data-chat-header] li:first-child {
+    & [data-slot="workspace-breadcrumb-text"] { translate: 0 -7px; }
+    & button::after { opacity: 1; }
+  }
+
+  /* C. Conversation: narrower column, dotted background (or the texture theme's texture), messages grouped
+        by sender, no message navigation strip.
+        A bubble is the last of its group when:
+          yours:  its row lacks the app's class pb-1 ("your next message follows")
+          agent's: it has a time (the app only puts one on its last message of a reply)
+        Grouped bubbles sit close together; the last one gets the tail (D, E). */
+  --chat-content-max-width: var(--messenger-column) !important;
+  & [data-workspace-area="conversation"] {
+    background-image: var(--messenger-texture);
+    background-size: var(--messenger-texture-size);
+  }
+  & :is([data-timeline-row-kind="message"], [data-timeline-row-kind="working"]) {
+    padding-bottom: var(--messenger-gap-switch) !important;
+  }
+  & [data-timeline-row-kind="message"]:is(
+      [data-message-role="user"].pb-1,
+      [data-message-role="assistant"]:not(:has(> div > div:last-child:not([data-thread-find-text]) p))
+    ) {
+    padding-bottom: var(--messenger-gap-same) !important;
+  }
+  & [data-testid="timeline-minimap"] {
+    display: none !important;
+  }
+
+  /* D. Your messages: right-hand bubble; the last of a group gets a
+        bottom-right tail */
+  & [data-user-message-bubble] {
+    position: relative;
+    overflow: visible !important;
+    max-width: var(--messenger-bubble-max) !important;
+    margin-right: 7px;
+    padding: 8px 12px 7px !important;
+    background: var(--messenger-me) !important;
+    color: var(--messenger-text) !important;
+    border-radius: var(--messenger-bubble-radius) !important;
+    filter: var(--messenger-shadow);                                          /* a filter, not box-shadow, so the tail gets it too */
+  }
+  & [data-message-role="user"]:not(.pb-1) [data-user-message-bubble] {
+    border-bottom-right-radius: var(--messenger-bubble-corner) !important;
+  }
+  & [data-message-role="user"]:not(.pb-1) [data-user-message-bubble]::after {   /* tail */
+    content: "";
+    position: absolute;
+    bottom: 0;
+    right: -7px;
+    width: 10px;
+    height: 12px;
+    background: var(--messenger-me);
+    clip-path: var(--messenger-tail-right);
+  }
+  & [data-message-role="user"] [data-user-message-bubble] > div.absolute,   /* time copy beside grouped bubbles */
+  & [data-user-message-intent] {                                          /* "Steer" / "Queued" label above a message */
+    display: none !important;
+  }
+
+  /* E. The agent's messages: left-hand bubble; the last of a group (the one with
+        the time) gets a bottom-left tail. The typing bubble (section G)
+        shares the shape and always has the tail. */
+  & :is([data-timeline-row-kind="message"][data-message-role="assistant"], [data-timeline-row-kind="working"]) > div {
+    position: relative;
+    width: fit-content;
+    max-width: var(--messenger-bubble-max);
+    margin-left: 7px;
+    background: var(--messenger-them);
+    border-radius: var(--messenger-bubble-radius);
+    filter: var(--messenger-shadow);
+  }
+  & [data-timeline-row-kind="message"][data-message-role="assistant"] > div:has(> div:last-child:not([data-thread-find-text]) p),
+  & [data-timeline-row-kind="working"] > div {
+    border-bottom-left-radius: var(--messenger-bubble-corner) !important;
+  }
+  & [data-timeline-row-kind="message"][data-message-role="assistant"] > div:has(> div:last-child:not([data-thread-find-text]) p)::before,
+  & [data-timeline-row-kind="working"] > div::before {                  /* tail */
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -7px;
+    width: 10px;
+    height: 12px;
+    background: var(--messenger-them);
+    clip-path: var(--messenger-tail-left);
+  }
+  & [data-timeline-row-kind="message"][data-message-role="assistant"] > div {
+    padding: 8px 12px 7px !important;
+  }
+  /* label, status and button rows inside the bubble: only the time is kept (section F) */
+  & [data-timeline-row-kind="message"][data-message-role="assistant"] > div > div:not([data-thread-find-text]) {
+    opacity: 1 !important;
+  }
+  & [data-timeline-row-kind="message"][data-message-role="assistant"] > div > div:not([data-thread-find-text]) > :not(p),
+  & [data-timeline-row-kind="assistant-meta"] > div > div > :not(p) {
+    display: none !important;                                            /* copy, fork, reply buttons */
+  }
+  & [data-timeline-row-kind="assistant-meta"] > div {
+    padding-left: 19px !important;
+  }
+
+  /* Text inside all bubbles: tighter paragraphs, no margin at the edges */
+  & [data-timeline-row-kind="message"] :is(.chat-markdown, .user-message-markdown) :is(p, ul, ol, blockquote, pre) {
+    margin-block: var(--messenger-paragraph-gap);
+  }
+  & [data-timeline-row-kind="message"] :is(.chat-markdown, .user-message-markdown) > :first-child { margin-top: 0 !important; }
+  & [data-timeline-row-kind="message"] :is(.chat-markdown, .user-message-markdown) > :last-child  { margin-bottom: 0 !important; }
+
+  /* F. Message times on the last line of text, like WhatsApp.
+        The agent's bubbles: the wrappers around its text step aside (display:
+        contents), its last paragraph becomes inline and the time floats right
+        after it. The time shares the last line when it fits there and gets its
+        own line when it doesn't, so the gap fits each time ("11:04 pm",
+        "yesterday at 11:04 pm").
+        Your bubbles: the same for short text-only messages (the message row's
+        wrapper takes over as the bubble, because the app puts your time
+        outside the bubble). Long foldable messages, attachments and agent or
+        guest messages keep an invisible gap of --messenger-time-room at the end of
+        the last paragraph, which keeps the corner free for the longest label.
+        A bubble that doesn't end in a paragraph (list, code, image, "Show full
+        message") gets the time on its own line: the agent's below the text on the
+        right, yours in the corner of extra bottom padding.
+        The agent's bubbles without a time (all but the last of a group) get none of this. */
+  & [data-timeline-row-kind="message"][data-message-role="assistant"] > div:has(> div:last-child:not([data-thread-find-text]) p):has(.chat-markdown > p:last-child) {
+    display: flow-root;                                                  /* the bubble grows around the floated time */
+    & > [data-thread-find-text],
+    & > [data-thread-find-text] :has(.chat-markdown),
+    & .chat-markdown,
+    & > div:last-child:not([data-thread-find-text]) {
+      display: contents !important;
+    }
+    & .chat-markdown > p:last-child {
+      display: inline;
+    }
+    & > div:last-child:not([data-thread-find-text]) p {
+      float: right;
+      margin: var(--messenger-time-drop) 0 0 var(--messenger-time-gap);
+    }
+  }
+  & [data-user-message-bubble] .user-message-markdown > p:last-child::after {
+    content: "";
+    display: inline-block;
+    width: var(--messenger-time-room);
+  }
+  & [data-user-message-bubble]:is(:not(:has(.user-message-markdown > p:last-child)), :has([data-user-message-footer])) {
+    min-width: calc(var(--messenger-time-room) + 24px);                        /* wide enough for the longest time */
+    padding-bottom: 24px !important;
+  }
+  /* yours: the time row under the bubble, always visible, pulled up into its corner */
+  & [data-message-role="user"] [data-user-message-bubble] ~ div:last-child {
+    display: flex !important;
+    position: relative;
+    z-index: 1;
+    opacity: 1 !important;
+    margin-top: -27px;
+    margin-bottom: 7px;                                                  /* gives back the space the pull-up took, so the gap below stays --messenger-gap-switch */
+    padding-right: 17px !important;
+    pointer-events: none;
+  }
+  & [data-message-role="user"] [data-user-message-bubble] ~ div:last-child p {
+    pointer-events: auto;                                                /* keep the full-date tooltip */
+  }
+  & [data-message-role="user"] [data-user-message-bubble] ~ div:last-child > div > :not(p) {
+    display: none !important;
+  }
+  /* yours, short text-only messages: the time follows your last word, like
+     the agent's. The message row's wrapper becomes the bubble, the bubble and the
+     wrappers around your text step aside (display: contents) and the time
+     floats after your last paragraph. The wrapper the app measures to decide
+     whether to fold a long message stays a box (inline), so folding still
+     works. Long (foldable) messages, attachments and agent or guest messages
+     keep the fixed gap above. */
+  & [data-message-role="user"] div:has(> [data-user-message-bubble] [data-user-message-collapsible="false"] .user-message-markdown > p:last-child):not(:has(img, video, > [data-user-message-attribution], > [aria-hidden="true"])) {
+    position: relative;
+    display: flow-root !important;                                       /* the bubble grows around the floated time */
+    container-type: normal !important;                                  /* the app's size container would stop it shrinking to the text */
+    width: fit-content;
+    max-width: var(--messenger-bubble-max);
+    margin: 0 7px 0 auto;
+    padding: 8px 12px 7px;
+    background: var(--messenger-me);
+    color: var(--messenger-text);
+    border-radius: var(--messenger-bubble-radius);
+    filter: var(--messenger-shadow);
+    & > [data-user-message-bubble],
+    & > [data-user-message-bubble] div:has(.user-message-markdown):not(:has(> .user-message-markdown)),
+    & .user-message-markdown,
+    & > [data-user-message-bubble] ~ div:last-child,
+    & > [data-user-message-bubble] ~ div:last-child > div {
+      display: contents !important;
+    }
+    & > [data-user-message-bubble] div:has(> .user-message-markdown),     /* the measured wrapper */
+    & .user-message-markdown > p:last-child {
+      display: inline !important;
+    }
+    & .user-message-markdown > p:last-child::after {
+      content: none;                                                     /* no fixed gap */
+    }
+    & > [data-user-message-bubble] ~ div:last-child p {
+      float: right;
+      margin: var(--messenger-time-drop) 0 0 var(--messenger-time-gap);
+    }
+  }
+  & [data-message-role="user"]:not(.pb-1) div:has(> [data-user-message-bubble] [data-user-message-collapsible="false"] .user-message-markdown > p:last-child):not(:has(img, video, > [data-user-message-attribution], > [aria-hidden="true"])) {
+    border-bottom-right-radius: var(--messenger-bubble-corner);               /* the tail's corner; the bubble's tail now sits on this box */
+  }
+  /* the agent's, when the bubble doesn't end in a paragraph: the time on its own line, on the right */
+  & [data-timeline-row-kind="message"][data-message-role="assistant"] > div > div:last-child:not([data-thread-find-text]) {
+    justify-content: flex-end;
+    margin: 2px 0 -2px !important;
+    white-space: nowrap;
+  }
+  /* all times */
+  & [data-message-role="user"] [data-user-message-bubble] ~ div:last-child p,
+  & [data-timeline-row-kind="message"][data-message-role="assistant"] > div > div:not([data-thread-find-text]) p,
+  & [data-timeline-row-kind="assistant-meta"] p {
+    font-size: var(--messenger-time-size) !important;
+    color: var(--messenger-meta) !important;
+  }
+
+  /* G. "Working for…": the typing bubble with wave dots */
+  & [data-timeline-row-kind="working"] > div {
+    padding: 6px 12px !important;
+    border-bottom: 0 !important;
+  }
+  & [data-timeline-row-kind="working"] > div > div {
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 0 !important;
+    font-size: 12px !important;
+  }
+  & [data-timeline-row-kind="working"] > div > div::before {
+    content: "";
+    flex: none;
+    width: 22px;
+    height: 10px;
+    background-image:
+      radial-gradient(circle, var(--messenger-meta) 2.6px, transparent 3px),
+      radial-gradient(circle, var(--messenger-meta) 2.6px, transparent 3px),
+      radial-gradient(circle, var(--messenger-meta) 2.6px, transparent 3px);
+    background-size: 6px 6px;
+    background-repeat: no-repeat;
+    background-position: 0 4px, 8px 4px, 16px 4px;
+    animation: typing-wave 1.2s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & [data-timeline-row-kind="working"] > div > div::before { animation: none; }
+  }
+
+  /* H. Composer: one-line pill with a round send button.
+        The pill is several stacked layers (outer glass shell, card, main
+        surface, inner surface), each with its own corners; all get the radius. */
+  & [data-slot="composer-shell"],
+  & [data-slot="composer-shell"]::before,
+  & [data-slot="composer-host"],
+  & [data-slot="composer-host"]::before,
+  & [data-slot="composer-host"]::after,
+  & [data-chat-composer-main-surface],
+  & [data-chat-composer-main-surface]::after,
+  & [data-chat-composer-surface] {
+    border-radius: var(--messenger-pill-radius) !important;
+  }
+  & [data-chat-composer-surface] {
+    position: relative;
+  }
+  & [data-chat-composer-body] {
+    padding: 12px 60px 12px 20px !important;                             /* right: room for the button */
+  }
+  & .composer-tiptap {
+    min-height: calc(1lh + 0.5rem) !important;                           /* app default is two lines */
+  }
+  /* placeholder: the app's text element is hidden and the token text drawn in its place */
+  & [data-chat-composer-body] div.text-placeholder {
+    visibility: hidden;
+    position: relative;
+  }
+  & [data-chat-composer-body] div.text-placeholder::before {
+    content: var(--messenger-placeholder);
+    visibility: visible;
+    position: absolute;
+    top: 0;
+    left: 0;
+    white-space: nowrap;
+  }
+  /* footer: only the send/stop button, floated into the pill's bottom-right */
+  & [data-chat-composer-footer] {
+    position: absolute !important;
+    right: 8px;
+    bottom: 7px;
+    padding: 0 !important;
+  }
+  & [data-chat-composer-footer] > :not([data-chat-composer-actions]),
+  & [data-chat-composer-footer-controls],
+  & [data-chat-composer-form] button[aria-label="Attach files"] {
+    display: none !important;
+  }
+  & [data-chat-composer-actions="right"] :is(button, [data-slot="button"]) {
+    border-radius: 999px !important;
+  }
+
+  /* I. Model picker: only while the composer is empty, small and grey so the
+        placeholder and send button lead.
+        "Empty" = the placeholder element exists. The footer part holding the
+        picker comes back, and inside it everything that is not the picker,
+        inside it, or one of its ancestors is hidden. */
+  & [data-chat-provider-model-picker],
+  & [data-chat-provider-model-picker] :not(svg, svg *) {
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    color: var(--messenger-model) !important;
+  }
+  & [data-chat-provider-model-picker] svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+  & [data-chat-provider-model-picker]:hover,
+  & [data-chat-provider-model-picker]:hover :not(svg, svg *) {
+    color: var(--foreground) !important;
+  }
+  & [data-chat-composer-surface]:has([data-chat-composer-body] div.text-placeholder) {
+    & [data-chat-composer-footer-controls]:has([data-chat-provider-model-picker]) {
+      display: flex !important;
+    }
+    & [data-chat-composer-footer] > :not([data-chat-composer-actions]):has([data-chat-provider-model-picker]) {
+      display: block !important;
+    }
+    & :is([data-chat-composer-footer-controls], [data-chat-composer-footer] > :not([data-chat-composer-actions]))
+      :not([data-chat-provider-model-picker], [data-chat-provider-model-picker] *, :has([data-chat-provider-model-picker])) {
+      display: none !important;
+    }
+  }
+
+  /* J. New chat screen: avatar, name and "New chat" instead of
+        "What should we build in <name>? / or start without a project".
+        The name is still the app's project picker, so it stays clickable.
+        Avatar: the header's project icon (section B) is moved onto the
+        circle with CSS anchor positioning, so it is the icon you picked.
+        If that can't be placed, the circle shows --messenger-avatar-text. */
+  & h1:has([data-draft-project-trigger]) {
+    anchor-name: --messenger-hero;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+  & h1:has([data-draft-project-trigger])::before {                      /* circle (fallback letters) */
+    content: var(--messenger-avatar-text);
+    display: grid;
+    place-items: center;
+    width: var(--messenger-hero-avatar);
+    height: var(--messenger-hero-avatar);
+    margin-bottom: 6px;
+    border-radius: 50%;
+    font-size: calc(var(--messenger-hero-avatar) * 0.31);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--messenger-avatar);
+    background: var(--messenger-avatar-bg);
+  }
+  &:has(h1 [data-draft-project-trigger]) [data-chat-header] li:first-child button > :first-child {   /* the icon, moved */
+    position: fixed;
+    position-anchor: --messenger-hero;
+    top: anchor(--messenger-hero top, -999px);
+    left: anchor(--messenger-hero center, -999px);
+    translate: -50% 0;
+    z-index: 1;
+    width: var(--messenger-hero-avatar) !important;
+    height: var(--messenger-hero-avatar) !important;
+    font-size: calc(var(--messenger-hero-avatar) * 0.5);
+  }
+  & h1:has([data-draft-project-trigger]) > span:first-child,                                  /* "What should we build in" */
+  & h1:has([data-draft-project-trigger]) > span:last-child > span:not(:has([data-draft-project-trigger])) {   /* "?" */
+    display: none !important;
+  }
+  & h1:has([data-draft-project-trigger]) > span:last-child {                                  /* the name */
+    font-size: 22px !important;
+    font-weight: 600 !important;
+    letter-spacing: normal !important;
+  }
+  & [data-draft-project-trigger] {
+    color: var(--foreground) !important;
+    font: inherit !important;
+    text-decoration: none !important;
+  }
+  & div:has(> div > h1 [data-draft-project-trigger]) > p {                                    /* line under the name */
+    margin-top: 0 !important;
+  }
+  & div:has(> div > h1 [data-draft-project-trigger]) > p > * {
+    display: none !important;
+  }
+  & div:has(> div > h1 [data-draft-project-trigger]) > p::before {
+    content: var(--messenger-newchat-text);
+    font-size: 13px;
+    color: var(--messenger-meta);
+  }
+
+  /* K. Row under the composer (checkout, branch, access mode): hidden */
+  & div.min-h-0:has(> div.relative.z-0 > div.pointer-events-auto):not(:has([data-chat-composer-form])) {
+    display: none !important;
+  }
+
+  /* L. Work log as chips, while the thread details panel is open.
+        "Worked for…" becomes a centred pill, like a date chip. Each step or
+        group of tool calls becomes a quiet card on the agent's side; thoughts get
+        a dashed thought bubble. They are the app's own rows restyled, so
+        expanding, collapsing and live updates keep working. The name in
+        the header gets a "work log" tag. */
+  &:has([data-thread-panel-toggle][aria-pressed="true"], [data-thread-panel-toggle] [aria-pressed="true"]) {
+    & [data-chat-header] li:first-child [data-slot="workspace-breadcrumb-text"]::after {   /* tag */
+      content: var(--messenger-worklog-text);
+      margin-left: 8px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--messenger-worklog-accent);
+      background: color-mix(in srgb, var(--messenger-worklog-accent) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--messenger-worklog-accent) 30%, transparent);
+    }
+
+    /* "Worked for…": centred pill; its clock time is hidden */
+    & [data-timeline-row-kind="turn-fold"] {
+      padding: 2px 0 var(--messenger-gap-switch) !important;
+    }
+    & [data-timeline-row-kind="turn-fold"] > div {
+      display: flex;
+      justify-content: center;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+    & [data-timeline-row-kind="turn-fold"] > div > div > :not(button) {
+      display: none !important;
+    }
+    & [data-timeline-row-kind="turn-fold"] button {
+      gap: 6px !important;
+      padding: 3px 11px !important;
+      border-radius: 999px !important;
+      font-size: 11.5px !important;
+      color: var(--messenger-text) !important;
+      background: var(--messenger-them);
+      filter: var(--messenger-shadow);
+    }
+
+    /* steps and tool calls: a card per row, on the agent's side */
+    & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-toggle"], [data-timeline-row-kind="work-live"]) {
+      padding-bottom: var(--messenger-gap-same) !important;
+    }
+    & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-toggle"], [data-timeline-row-kind="work-live"]):not(:has([data-v2-item-type="approval_request"])) > div {
+      width: var(--messenger-worklog-width);
+      max-width: var(--messenger-bubble-max);
+      margin-left: 7px;
+      padding: 3px 10px !important;
+      border-radius: 10px;
+      border: 1px solid var(--messenger-worklog-line);
+      background: var(--messenger-worklog-card);
+      font-size: 12.5px;
+    }
+    & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-toggle"], [data-timeline-row-kind="work-live"]) > div :is(.text-sm, .text-secondary-label) {
+      font-size: 12.5px !important;
+      color: var(--messenger-text) !important;
+    }
+    & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-toggle"], [data-timeline-row-kind="work-live"]) > div svg {
+      color: var(--messenger-worklog-accent) !important;
+    }
+
+    /* "Ran 4 commands": no clock time; when opened, it and its list join
+       into one card (header on top, steps below) */
+    & [data-timeline-row-kind="work-toggle"] button[aria-expanded] > div > :nth-child(2) {
+      display: none !important;
+    }
+    & [data-timeline-row-kind="work-toggle"]:has(button[aria-expanded="true"]) {
+      padding-bottom: 0 !important;
+    }
+    & [data-timeline-row-kind="work-toggle"]:has(button[aria-expanded="true"]) > div {
+      border-bottom: 0;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    & [data-timeline-row-kind="work"]:has([data-tool-group-scroll]) > div {
+      border-top: 0;
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+    /* the open group shows all its steps (the app caps it at about 18rem and
+       scrolls inside); its scrollbar, if any, is thin and only on hover */
+    & [data-tool-group-scroll] {
+      max-height: none !important;
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+    }
+    & [data-timeline-row-kind="work"]:hover [data-tool-group-scroll] {
+      scrollbar-color: var(--messenger-worklog-scrollbar) transparent;
+    }
+
+    /* one step: thin line between steps, faint chevron, icon coloured by type */
+    & [data-timeline-row-kind] [data-work-entry-id] {
+      border-top: 1px solid color-mix(in srgb, var(--messenger-worklog-line) 70%, transparent);
+    }
+    & [data-timeline-row-kind] [data-work-entry-id] > div:first-child > :nth-child(2) {
+      opacity: 0.45;
+    }
+    & [data-timeline-row-kind] [data-work-entry-id] span.tabular-nums.opacity-0 {
+      display: none !important;                                          /* the app's hover time on each step */
+    }
+    & [data-v2-item-type="command_execution"][data-work-entry-id] svg { color: var(--step-command) !important; }
+    & [data-v2-item-type="file_change"][data-work-entry-id] svg       { color: var(--step-edit) !important; }
+    & :is([data-v2-item-type="file_search"], [data-v2-item-type="web_search"])[data-work-entry-id] svg { color: var(--step-search) !important; }
+    & [data-v2-item-type="dynamic_tool"][data-work-entry-id] svg      { color: var(--step-other) !important; }
+    & [data-v2-item-type="subagent"][data-work-entry-id] svg          { color: var(--step-agent) !important; }
+    & [data-v2-item-type="error"][data-work-entry-id] svg             { color: var(--step-error) !important; }
+    & [data-v2-item-type="command_execution"][data-work-entry-id] .text-secondary-label {   /* commands in monospace */
+      font-family: var(--font-mono, ui-monospace, monospace);
+      font-size: 11.5px !important;
+    }
+
+    /* a failed step: its card gets a red tint */
+    & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-live"]):has([data-v2-item-type="error"]) > div {
+      border-color: color-mix(in srgb, var(--step-error) 45%, transparent);
+      background: color-mix(in srgb, var(--step-error) 8%, var(--messenger-worklog-card));
+    }
+
+    /* a thought inside a group: dashed thought bubble, "Thinking" label, no icon */
+    & [data-v2-item-type="reasoning"][data-work-entry-id] {
+      border-top-color: transparent;
+      padding: 3px 0;
+    }
+    & [data-v2-item-type="reasoning"][data-work-entry-id] > div:first-child {
+      margin: 0 var(--messenger-thought-inset-end) 0 var(--messenger-thought-inset-start);
+      padding: 1px 10px;
+      border: 1px dashed var(--messenger-worklog-dash);
+      border-radius: 14px;
+    }
+    & [data-v2-item-type="reasoning"][data-work-entry-id] > div:first-child > :nth-child(2) {
+      display: none !important;                                          /* arrow; the whole row still opens the thought */
+    }
+    & [data-v2-item-type="reasoning"][data-work-entry-id] > div:first-child > div:first-child > span:first-child {
+      display: none;
+    }
+    & [data-v2-item-type="reasoning"][data-work-entry-id] .text-secondary-label {
+      font-style: italic;
+      color: var(--messenger-meta) !important;
+    }
+    & [data-v2-item-type="reasoning"][data-work-entry-id] .text-secondary-label:not(:has(.text-secondary-label))::before {
+      content: var(--messenger-thinking-text);
+      margin-right: 6px;
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    /* thoughts: dashed thought bubble with two small circles as its tail */
+    & [data-timeline-row-kind="thinking"] {
+      padding: 6px 0 var(--messenger-gap-same) 22px !important;
+    }
+    & [data-timeline-row-kind="thinking"] > div {
+      position: relative;
+      width: fit-content;
+      max-width: var(--messenger-bubble-max);
+      padding: 4px 12px !important;
+      border-radius: 16px;
+      border: 1px dashed var(--messenger-worklog-dash);
+      font-style: italic;
+    }
+    & [data-timeline-row-kind="thinking"] > div :is(.text-sm, .text-secondary-label) {
+      font-size: 12.5px !important;
+      color: var(--messenger-meta) !important;
+    }
+    & [data-timeline-row-kind="thinking"] > div::before,
+    & [data-timeline-row-kind="thinking"] > div::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed var(--messenger-worklog-dash);
+    }
+    & [data-timeline-row-kind="thinking"] > div::before { width: 9px; height: 9px; left: -11px; bottom: -2px; }
+    & [data-timeline-row-kind="thinking"] > div::after  { width: 5px; height: 5px; left: -19px; bottom: -8px; }
+  }
+
+  /* M. Notices, in both views. "Context compacted" becomes a centred pill
+        like "Worked for…"; an approval request becomes a card on the agent's
+        side with a cyan outline, so it stands out while it waits for you. */
+  & [data-timeline-row-kind="context-compaction"] {
+    padding: 2px 0 var(--messenger-gap-switch) !important;
+  }
+  & [data-timeline-row-kind="context-compaction"] > div {
+    width: fit-content !important;
+    max-width: var(--messenger-bubble-max);
+    margin-inline: auto;
+    padding: 3px 11px !important;
+    border: 0 !important;
+    border-radius: 999px;
+    font-size: 11.5px !important;
+    color: var(--messenger-text) !important;
+    background: var(--messenger-them);
+    filter: var(--messenger-shadow);
+  }
+  & [data-timeline-row-kind="context-compaction"] span.tabular-nums.opacity-0 {
+    display: none !important;
+  }
+  & [data-v2-item-type="approval_request"][role="group"] {
+    max-width: var(--messenger-bubble-max);
+    margin-left: 7px;
+    padding: 8px 12px;
+    border-radius: var(--messenger-bubble-radius);
+    border: 1px solid color-mix(in srgb, var(--messenger-worklog-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--messenger-worklog-accent) 8%, var(--messenger-them));
+    filter: var(--messenger-shadow);
+  }
+}
+
+
+/* 6. Project names ========================================================= */
+
+/* The installer writes one block per messenger project here, setting
+   --messenger-name and --messenger-initials while that project is open. */
+MESSENGER_NAMES

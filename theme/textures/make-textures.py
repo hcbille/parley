@@ -1,0 +1,161 @@
+"""Write the texture files for the texture themes (Grain,
+Topographic, Plus marks) into this folder.
+
+    python3 theme/textures/make-textures.py
+
+Each texture is an SVG in a data: URL (theme CSS can't load files). Its
+strength is baked into the SVG as opacity, so changing STRENGTH below and
+re-running is how you make a texture lighter or stronger. Then run
+install.py again. Colour: the palette's "strong" colour, which install.py
+puts in place of TEXTUREHEX (and TEXTURE_R, _G, _B for the grain).
+"""
+import math, os, random, urllib.parse
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+C = "#TEXTUREHEX"
+
+# Opacity of each texture. "Subtle" = 0.6 x the medium value from the mockup.
+STRENGTH = {"grain": 0.06, "topographic": 0.054, "plus": 0.06}
+
+
+# Contour lines are simplified before they're written: points that move a
+# line by less than TOLERANCE pixels are dropped, and the rest are written as
+# short relative steps. This keeps the topographic texture small (the theme
+# CSS limit is 100,000 characters) without changing how it looks.
+TOLERANCE = 0.3
+
+
+def uri(svg):
+    return 'url("data:image/svg+xml,' + urllib.parse.quote(svg, safe=" =:/,-.()") + '")'
+
+
+def grain(a):
+    # fractal noise; the alpha row of the matrix sets how much shows
+    T = 180
+    m = f"0 0 0 0 TEXTURE_R 0 0 0 0 TEXTURE_G 0 0 0 0 TEXTURE_B 0 0 0 {1.6*a:.4f} {-.55*a:.4f}"
+    svg = (f"<svg xmlns='http://www.w3.org/2000/svg' width='{T}' height='{T}'><filter id='n' x='0' y='0'>"
+           f"<feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/>"
+           f"<feColorMatrix values='{m}'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>")
+    return uri(svg), f"{T}px {T}px"
+
+
+def plus(a):
+    svg = (f"<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><path d='M14 10v8M10 14h8' "
+           f"stroke='{C}' stroke-opacity='{a}' stroke-width='1.2' stroke-linecap='round'/></svg>")
+    return uri(svg), "28px 28px"
+
+
+def simplify(line, tol):
+    # Ramer-Douglas-Peucker: keep the point farthest from the straight line
+    # between the ends if it's off by more than tol, and repeat on both halves
+    if len(line) < 3:
+        return line
+    (x1, y1), (x2, y2) = line[0], line[-1]
+    dx, dy = x2 - x1, y2 - y1
+    norm = math.hypot(dx, dy)
+    best, idx = -1.0, 0
+    for k in range(1, len(line) - 1):
+        px, py = line[k]
+        d = abs(dy * (px - x1) - dx * (py - y1)) / norm if norm else math.hypot(px - x1, py - y1)
+        if d > best:
+            best, idx = d, k
+    if best <= tol:
+        return [line[0], line[-1]]
+    return simplify(line[:idx + 1], tol)[:-1] + simplify(line[idx:], tol)
+
+
+def num(v):
+    # shortest form: 0.5 -> .5, -0.5 -> -.5, 3.0 -> 3
+    t = f"{round(v, 1):g}"
+    return t.replace("0.", ".", 1) if t.startswith(("0.", "-0.")) else t
+
+
+def path_d(line):
+    # absolute start, then relative steps; a minus sign or a leading dot
+    # separates numbers by itself, so no space is needed before those
+    out = "M" + num(line[0][0]) + " " + num(line[0][1]) + "l"
+    first = True
+    px, py = line[0]
+    for x, y in line[1:]:
+        for v in (num(x - px), num(y - py)):
+            if not first and not v.startswith(("-", ".")):
+                out += " "
+            elif not first and v.startswith(".") and "." in prev:
+                pass                                     # ".5.5" reads as .5 then .5
+            elif not first and v.startswith(".") and "." not in prev:
+                out += " "
+            out += v
+            prev = v
+            first = False
+        px, py = x, y
+    return out
+
+
+def topographic(a, T=360, N=72, levels=9, seed=3):
+    # contour lines of a smooth field built from sine waves that repeat every
+    # T pixels, so the tile joins up seamlessly (marching squares)
+    rnd = random.Random(seed)
+    waves = [(rnd.randint(-3, 3), rnd.randint(-3, 3), rnd.uniform(0.3, 1), rnd.uniform(0, 6.28)) for _ in range(9)]
+    waves = [w for w in waves if (w[0], w[1]) != (0, 0)]
+    f = lambda x, y: sum(am * math.sin(2 * math.pi * (kx * x + ky * y) / T + p) for kx, ky, am, p in waves)
+    s = T / N
+    g = [[f(i * s, j * s) for i in range(N + 1)] for j in range(N + 1)]
+    lo = min(map(min, g)); hi = max(map(max, g))
+    segs = []
+    for L in range(1, levels + 1):
+        v = lo + (hi - lo) * L / (levels + 1)
+        for j in range(N):
+            for i in range(N):
+                corners = [((i, j), g[j][i]), ((i + 1, j), g[j][i + 1]), ((i + 1, j + 1), g[j + 1][i + 1]), ((i, j + 1), g[j + 1][i])]
+                pts = []
+                for k in range(4):
+                    (p1, v1), (p2, v2) = corners[k], corners[(k + 1) % 4]
+                    if (v1 < v) != (v2 < v):
+                        t = (v - v1) / (v2 - v1)
+                        pts.append((round((p1[0] + t * (p2[0] - p1[0])) * s, 1), round((p1[1] + t * (p2[1] - p1[1])) * s, 1)))
+                if len(pts) == 2: segs.append(tuple(pts))
+                elif len(pts) == 4: segs += [(pts[0], pts[1]), (pts[2], pts[3])]
+    ends = {}
+    for n, (p, q) in enumerate(segs):
+        ends.setdefault(p, []).append(n); ends.setdefault(q, []).append(n)
+    used = [False] * len(segs); paths = []
+    for n in range(len(segs)):
+        if used[n]: continue
+        used[n] = True; line = list(segs[n])
+        for forward in (True, False):
+            while True:
+                tip = line[-1] if forward else line[0]
+                nxt = next((k for k in ends.get(tip, []) if not used[k]), None)
+                if nxt is None: break
+                used[nxt] = True
+                p, q = segs[nxt]; other = q if p == tip else p
+                line.append(other) if forward else line.insert(0, other)
+        paths.append(path_d(simplify(line, TOLERANCE)))
+    svg = (f"<svg xmlns='http://www.w3.org/2000/svg' width='{T}' height='{T}'><path d='{''.join(paths)}' "
+           f"fill='none' stroke='{C}' stroke-opacity='{a}' stroke-width='1'/></svg>")
+    return uri(svg), f"{T}px {T}px"
+
+
+THEMES = [
+    ("grain", "Grain", "soft film noise", grain(STRENGTH["grain"])),
+    ("topographic", "Topographic", "contour lines, like a map", topographic(STRENGTH["topographic"])),
+    ("plus", "Plus marks", "small plus marks on a grid", plus(STRENGTH["plus"])),
+]
+
+for theme_id, name, what, (image, size) in THEMES:
+    css = f"""/* name: {name}
+   Texture theme: the base theme plus this file; install.py names it
+   after the palette, e.g. "Parley · Solarized Dark Cyan · Grain".
+   Texture: {what}, behind every chat, the new chat screen and settings,
+   in every project. Generated by make-textures.py; edit that and
+   re-run rather than editing this file. */
+:root {{
+  --app-texture:      {image};
+  --app-texture-size: {size};
+  --messenger-texture:      var(--app-texture);   /* messenger projects get it too, instead of their dots */
+  --messenger-texture-size: var(--app-texture-size);
+}}
+"""
+    path = os.path.join(HERE, f"{theme_id}.css")
+    open(path, "w", encoding="utf-8").write(css)
+    print(f"{path}: {len(css)} characters")

@@ -1,0 +1,90 @@
+{
+  "_about": "Colour palettes for install.py. Each palette names 15 colours: background (chat), surface (panels, the agent's bubbles), subtle (faint text and lines), muted (secondary text), text (body text), strong (emphasised text), bright (text on strong highlights), and eight hues. accent is the hue (or hex colour) used for your bubbles, links and buttons; install.py --accent picks another. sidebar and shadow are optional; without them the sidebar is a little darker than the background. A value can be a hex colour or mix(a N%, b) of colours named before it. Values are from each scheme's published palette; see the README for links.",
+
+  "solarized-dark": {
+    "name": "Solarized Dark",
+    "appearance": "dark",
+    "accent": "cyan",
+    "background": "#002b36", "surface": "#073642", "subtle": "#586e75", "muted": "#657b83",
+    "text": "#839496", "strong": "#93a1a1", "bright": "#fdf6e3",
+    "yellow": "#b58900", "orange": "#cb4b16", "red": "#dc322f", "magenta": "#d33682",
+    "violet": "#6c71c4", "blue": "#268bd2", "cyan": "#2aa198", "green": "#859900"
+  },
+
+  "solarized-light": {
+    "name": "Solarized Light",
+    "appearance": "light",
+    "accent": "cyan",
+    "background": "#fdf6e3", "surface": "#eee8d5", "subtle": "#93a1a1", "muted": "#839496",
+    "text": "#657b83", "strong": "#586e75", "bright": "#002b36",
+    "yellow": "#b58900", "orange": "#cb4b16", "red": "#dc322f", "magenta": "#d33682",
+    "violet": "#6c71c4", "blue": "#268bd2", "cyan": "#2aa198", "green": "#859900",
+    "sidebar": "#fdf6e3", "shadow": "rgb(0 0 0 / 0.12)"
+  },
+
+  "nord": {
+    "name": "Nord",
+    "appearance": "dark",
+    "accent": "cyan",
+    "background": "#2e3440", "surface": "#3b4252", "subtle": "#4c566a", "muted": "#616e88",
+    "text": "#d8dee9", "strong": "#e5e9f0", "bright": "#eceff4",
+    "yellow": "#ebcb8b", "orange": "#d08770", "red": "#bf616a", "magenta": "#b48ead",
+    "violet": "#b48ead", "blue": "#81a1c1", "cyan": "#88c0d0", "green": "#a3be8c",
+    "shadow": "rgb(0 0 0 / 0.3)"
+  },
+
+  "dracula": {
+    "name": "Dracula",
+    "appearance": "dark",
+    "accent": "violet",
+    "background": "#282a36", "surface": "#343746", "subtle": "#6272a4", "muted": "mix(subtle 70%, #f8f8f2)",
+    "text": "#f8f8f2", "strong": "#f8f8f2", "bright": "#ffffff",
+    "yellow": "#f1fa8c", "orange": "#ffb86c", "red": "#ff5555", "magenta": "#ff79c6",
+    "violet": "#bd93f9", "blue": "#8be9fd", "cyan": "#8be9fd", "green": "#50fa7b",
+    "sidebar": "#21222c"
+  },
+
+  "gruvbox-dark": {
+    "name": "Gruvbox Dark",
+    "appearance": "dark",
+    "accent": "orange",
+    "background": "#282828", "surface": "#3c3836", "subtle": "#665c54", "muted": "#928374",
+    "text": "#d5c4a1", "strong": "#ebdbb2", "bright": "#fbf1c7",
+    "yellow": "#fabd2f", "orange": "#fe8019", "red": "#fb4934", "magenta": "#d3869b",
+    "violet": "#d3869b", "blue": "#83a598", "cyan": "#8ec07c", "green": "#b8bb26",
+    "sidebar": "#1d2021"
+  },
+
+  "one-dark": {
+    "name": "One Dark",
+    "appearance": "dark",
+    "accent": "blue",
+    "background": "#282c34", "surface": "#3b4048", "subtle": "#5c6370", "muted": "#7f848e",
+    "text": "#abb2bf", "strong": "#d7dae0", "bright": "#ffffff",
+    "yellow": "#e5c07b", "orange": "#d19a66", "red": "#e06c75", "magenta": "#c678dd",
+    "violet": "#c678dd", "blue": "#61afef", "cyan": "#56b6c2", "green": "#98c379",
+    "sidebar": "#21252b"
+  },
+
+  "tokyo-night": {
+    "name": "Tokyo Night",
+    "appearance": "dark",
+    "accent": "blue",
+    "background": "#1a1b26", "surface": "#292e42", "subtle": "#565f89", "muted": "#737aa2",
+    "text": "#a9b1d6", "strong": "#c0caf5", "bright": "#c0caf5",
+    "yellow": "#e0af68", "orange": "#ff9e64", "red": "#f7768e", "magenta": "#bb9af7",
+    "violet": "#9d7cd8", "blue": "#7aa2f7", "cyan": "#7dcfff", "green": "#9ece6a",
+    "sidebar": "#16161e"
+  },
+
+  "catppuccin-mocha": {
+    "name": "Catppuccin Mocha",
+    "appearance": "dark",
+    "accent": "violet",
+    "background": "#1e1e2e", "surface": "#313244", "subtle": "#6c7086", "muted": "#7f849c",
+    "text": "#bac2de", "strong": "#cdd6f4", "bright": "#f5e0dc",
+    "yellow": "#f9e2af", "orange": "#fab387", "red": "#f38ba8", "magenta": "#f5c2e7",
+    "violet": "#cba6f7", "blue": "#89b4fa", "cyan": "#94e2d5", "green": "#a6e3a1",
+    "sidebar": "#181825"
+  }
+}
