@@ -2,7 +2,7 @@
 
 Chat themes for [T3 Code](https://github.com/pingdotgg/t3code), with eight colour palettes, four backgrounds and two chat styles:
 
-- **Messenger**, for the projects you pick: chat bubbles on both sides, the project as a contact in the header, and a pill-shaped composer that says "Message ‹project›". The agent's steps stay out of the way until you open the thread details panel.
+- **Messenger**, for the projects you pick: chat bubbles on both sides, the project as a contact in the header, and a pill-shaped composer that says "Message ‹project›". The agent's background work stays hidden while you chat, and shows up in the chat when you want to see it (see [Work log on demand](#work-log-on-demand)).
 - **Default chat**, for every other project: your messages in bubbles, replies with a thin accent line, steps as small cards, and "Worked for…" as a divider.
 
 The default is Solarized Dark with a cyan accent. You can pick another palette or accent, or give your own hex colours.
@@ -14,6 +14,19 @@ The default is Solarized Dark with a cyan accent. You can pick another palette o
 | ![Default chat style](screenshots/default-chat.png) | ![Messenger look with a magenta accent](screenshots/accent-magenta.png) |
 
 The screenshots are from T3 Code's own web app, running on sample data in the demo build from [t3-themes](https://github.com/SunkenInTime/t3-themes). The demo thread has no tool steps, so the step cards and the work log aren't shown here.
+
+## Work log on demand
+
+In a messenger project, the chat shows only the conversation: your messages, the agent's replies, and a typing bubble while it works. Everything it does in the background is hidden: tool calls, file edits, commands, thoughts and the "Worked for…" line after each run.
+
+To look at that work, toggle the **thread details panel** (the button at the top right of the chat, or its keyboard shortcut). While it's open, the background work appears in the chat itself, in order between the bubbles:
+
+- each step or group of tool calls as a quiet card on the agent's side, which you can expand and collapse as usual,
+- thoughts in a dashed thought bubble,
+- "Worked for…" as a small centred pill, like a date in a messaging app,
+- a "work log" tag next to the project's name in the header, so you can see the mode is on.
+
+Toggle the panel off and the chat is just the conversation again. Nothing is removed; it's the app's own rows, shown or hidden, so live updates keep working while the agent runs. Approval requests always show, so you never miss one.
 
 ## Backgrounds
 
@@ -129,7 +142,7 @@ The installer writes these hooks for you. It finds each project's id in T3 Code'
 
 In a messenger project:
 
-- **Work log:** steps, thoughts and "Worked for…" are hidden while you chat. Open the thread details panel (the button at the top right of the chat) to see them as cards between the bubbles. Approval requests always show.
+- **Work log:** hidden while you chat, shown between the bubbles while the thread details panel is open. See [Work log on demand](#work-log-on-demand).
 - **Hidden:** the thread title in the header, the copy, fork and reply buttons on messages, the attach button, and the row under the composer (branch, access mode). The model picker only shows while the composer is empty.
 - **Times:** each time sits on the last line of its message, the way messaging apps do it.
 - **Typing:** while the agent works, the header says "typing…" and a bubble with three dots shows.
