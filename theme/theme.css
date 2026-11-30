@@ -752,6 +752,27 @@
   & [data-chat-composer-actions="right"] :is(button, [data-slot="button"]) {
     border-radius: 999px !important;
   }
+  /* dictation: the mic button shows only while the composer is empty, so it
+     never sits on top of your text. It has no name of its own: it is whatever
+     comes right after the (hidden) footer controls and before the send button,
+     which is always last. "Empty" is the same test as in section I. */
+  & [data-chat-composer-surface]:not(:has([data-chat-composer-body] div.text-placeholder))
+    [data-chat-composer-actions="right"] > [data-chat-composer-footer-controls]
+    + :not(:last-child, [data-slot="voice-input-pill"]) {
+    display: none !important;
+  }
+  /* while dictating (or showing a dictation error), the recording bar is too
+     wide for the corner: the buttons become their own row under the text and
+     the pill grows to two lines until you finish. */
+  & [data-chat-composer-surface]:has([data-slot="voice-input-pill"]) {
+    & [data-chat-composer-body] {
+      padding-right: 20px !important;
+    }
+    & [data-chat-composer-footer] {
+      position: static !important;
+      padding: 0 8px 7px !important;
+    }
+  }
 
   /* I. Model picker: only while the composer is empty, small and grey so the
         placeholder and send button lead.
