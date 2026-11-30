@@ -121,12 +121,16 @@ python3 install.py --project "Juniper" --project "Notes"   # skip the questions
 python3 install.py --no-projects                            # default chat style everywhere
 python3 install.py --no-default-chat                        # other projects keep T3 Code's own look
 python3 install.py --default-chat                           # turn it back on
+python3 install.py --sidebar-on-hover                       # open sidebar hides until you point at the left edge
+python3 install.py --no-sidebar-on-hover                    # the sidebar stays put again
 python3 install.py --palette nord --accent green            # colours, see above
 python3 install.py --dry-run                                # show what would be written
 python3 install.py --check                                  # check the theme against the installed app
 ```
 
 The installer saves your choices in the installed theme. Running it again asks with the same answers filled in, and when it runs with options or without a terminal it keeps the rest of them.
+
+With `--sidebar-on-hover`, the sidebar takes no room while it's open: it waits off the left edge, and slides in over the chat when you point at the window's left edge. It stays while the pointer or the keyboard focus is in it. Close the sidebar in the app as usual for T3 Code's own hidden state. (A sidebar closed in the app can't open on hover: the app makes it ignore the mouse and keyboard while it's closed.)
 
 ## How the messenger look works
 

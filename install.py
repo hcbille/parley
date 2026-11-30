@@ -10,6 +10,8 @@
     python3 install.py --reset-colours           back to the palette's own colours
     python3 install.py --no-default-chat         keep T3's own chat style outside messenger projects
     python3 install.py --default-chat            turn the default chat style back on
+    python3 install.py --sidebar-on-hover        open sidebar hides until you point at the left edge
+    python3 install.py --no-sidebar-on-hover     the sidebar stays put again
     python3 install.py --dry-run                 show what would be written
     python3 install.py --check                   only check the theme against the installed app
     python3 install.py --build                   print the base theme's CSS, comments included
@@ -170,9 +172,11 @@ def part(css, number):
     return start, (start + 1 + nxt.start()) if nxt else len(css)
 
 
-def build(projects, default_chat=True, colours=None, settings=None):
+def build(projects, default_chat=True, colours=None, settings=None, sidebar_hover=False):
     """The base theme's CSS. projects: list of (name, [ids])."""
     css = open(os.path.join(THEME_DIR, "theme.css"), encoding="utf-8").read()
+    if not sidebar_hover:
+        css = re.sub(r"/\* SIDEBAR ON HOVER: from here.*?/\* SIDEBAR ON HOVER: end \*/\n", "", css, flags=re.S)
     if colours:
         css = fill_palette(css, colours)
     if projects:
@@ -322,11 +326,13 @@ def install(args):
     accent = saved.get("accent")
     custom = {} if args.reset_colours else dict(saved.get("colours", {}))
     default_chat = saved.get("default_chat", True)
+    sidebar_hover = saved.get("sidebar_hover", False)
     if palette_id not in load_palettes():
         palette_id = DEFAULT_PALETTE
 
     given = any([args.project, args.no_projects, args.palette, args.accent, args.colour,
-                 args.reset_colours, args.no_default_chat, args.default_chat])
+                 args.reset_colours, args.no_default_chat, args.default_chat,
+                 args.sidebar_on_hover, args.no_sidebar_on_hover])
     if args.no_projects:
         names = []
     elif args.project:
@@ -350,6 +356,10 @@ def install(args):
         default_chat = False
     if args.default_chat:
         default_chat = True
+    if args.sidebar_on_hover:
+        sidebar_hover = True
+    if args.no_sidebar_on_hover:
+        sidebar_hover = False
     if not given and sys.stdin.isatty():
         names = ask_projects(known, names)
         new_palette = ask_palette(palette_id)
@@ -375,10 +385,12 @@ def install(args):
               else "No messenger projects and no default chat: only colours and textures change.")
     elif not default_chat:
         print("Other projects keep T3 Code's own chat style.")
+    if sidebar_hover:
+        print("Sidebar on hover: while it's open, it hides until you point at the window's left edge.")
 
     settings = {"projects": names, "palette": palette_id, "accent": accent, "colours": custom,
-                "default_chat": default_chat}
-    css = build(projects, default_chat, colours, settings)
+                "default_chat": default_chat, "sidebar_hover": sidebar_hover}
+    css = build(projects, default_chat, colours, settings, sidebar_hover)
     theme_name = f"Parley · {theme_name}"      # so the themes sort together in the settings
     base = dict(role_colours(colours), name=theme_name, appearance=appearance)
 
@@ -540,7 +552,7 @@ def check(args):
         return name in bundle
 
     sample = [("Example", ["00000000-0000-0000-0000-000000000000"])]     # every part, with a sample project
-    needs = needed_names(build(sample))
+    needs = needed_names(build(sample, sidebar_hover=True))
     missing = [(k, n, s) for (k, n), s in sorted(needs.items()) if not found(k, n)]
     kinds = [k for k, _ in needs]
     print(f"T3 Code {version}: checked {len(needs)} names the theme relies on "
@@ -581,6 +593,10 @@ def main():
                    help="other projects keep T3 Code's own chat style")
     p.add_argument("--default-chat", action="store_true",
                    help="turn the default chat style back on after --no-default-chat")
+    p.add_argument("--sidebar-on-hover", action="store_true",
+                   help="while the sidebar is open, hide it until you point at the window's left edge")
+    p.add_argument("--no-sidebar-on-hover", action="store_true",
+                   help="the sidebar stays put again after --sidebar-on-hover")
     p.add_argument("--dry-run", action="store_true", help="show what would be written")
     p.add_argument("--check", action="store_true", help="only check the theme against the installed app")
     p.add_argument("--build", action="store_true", help="print the base theme's CSS")
@@ -602,7 +618,8 @@ def main():
             slot, _, value = item.partition("=")
             custom[slot.strip().lower()] = value.strip()
         colours, _, _ = palette_colours(args.palette or DEFAULT_PALETTE, args.accent, custom)
-        sys.stdout.write(build([(n, []) for n in args.project or []], not args.no_default_chat, colours))
+        sys.stdout.write(build([(n, []) for n in args.project or []], not args.no_default_chat, colours,
+                               sidebar_hover=args.sidebar_on_hover))
         return
     install(args)
 

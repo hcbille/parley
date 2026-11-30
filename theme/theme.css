@@ -40,8 +40,10 @@
   --palette-shadow: rgb(0 0 0 / 0.45);   /* under bubbles */
 
   /* Whole app ----------------------------------------------------------- */
-  --app-texture:      none;    /* behind every chat, the new chat screen and settings; the files in textures/ set it */
+  --app-texture:      none;    /* behind every chat, the new chat screen, settings and the sidebar; the files in textures/ set it */
   --app-texture-size: auto;
+  --sidebar-hover-edge:   14px;   /* with --sidebar-on-hover: width of the strip at the left edge that brings the sidebar in */
+  --sidebar-hover-shadow: 0 0 24px var(--palette-shadow);  /* the sidebar's shadow over the chat */
 
   /* Steps (default chat and the messenger's work log): icon colour per type */
   --step-command:   var(--palette-green);
@@ -147,15 +149,68 @@
 
 /* 3. Whole app ============================================================= */
 
-/* Background texture behind every chat (including the new chat screen) and
-   the settings page. None in the base theme; the texture themes set
-   --app-texture. The messenger's own background (Messenger C) uses
-   --messenger-texture. */
+/* Background texture behind every chat (including the new chat screen), the
+   settings page and the sidebar (on top of its own colour). None in the
+   base theme; the texture themes set --app-texture. The messenger's own
+   background (Messenger C) uses --messenger-texture. */
 [data-workspace-area="conversation"],
-[data-settings-page-scroll] {
+[data-settings-page-scroll],
+[data-slot="sidebar-inner"] {
   background-image: var(--app-texture);
   background-size: var(--app-texture-size);
 }
+
+
+/* SIDEBAR ON HOVER: from here to its end marker, only with the installer's
+   --sidebar-on-hover; otherwise the installer leaves it out.
+   The sidebar, while it's open in the app, hides off the left edge and the
+   chat takes its room. Move the pointer to the left edge and it slides in over
+   the chat, fully usable; it stays while the pointer or the keyboard focus is
+   in it. A short delay on both ways keeps it from flicking open or shut when
+   the pointer only passes by. Close it in the app (the toggle or its
+   shortcut) for the app's own hidden state, with no hover. */
+[data-slot="sidebar"][data-side="left"][data-state="expanded"] {
+  & > [data-slot="sidebar-gap"] {
+    width: 0 !important;
+  }
+  & > [data-slot="sidebar-container"] {
+    z-index: 50;
+    translate: -100% 0;
+    transition: translate 0.18s ease-out 0.25s, box-shadow 0.18s ease-out 0.25s !important;
+  }
+  & > [data-slot="sidebar-container"]::after {                     /* the hover strip at the window's left edge */
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: var(--sidebar-hover-edge);
+  }
+  & > [data-slot="sidebar-container"]:is(:hover, :focus-within) {
+    translate: 0 0;
+    box-shadow: var(--sidebar-hover-shadow);
+    transition-delay: 0.08s !important;
+  }
+}
+/* With the sidebar out of the way, the bars along the top (the chat's
+   header, the settings page's, a maximised side panel's) keep clear of the
+   window buttons, as the app does for a closed sidebar. The sidebar's
+   toggle is hidden: closing it switches the hover off, and while it's
+   closed the toggle shows again to bring it back. */
+[data-slot="sidebar-wrapper"]:has([data-slot="sidebar"][data-side="left"][data-state="expanded"]) {
+  & [class*="[[data-sidebar-state=collapsed]"] {
+    padding-left: calc(var(--workspace-controls-left) + var(--workspace-titlebar-control-gap)) !important;
+  }
+  & [data-slot="sidebar-trigger"] {
+    display: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="sidebar"][data-side="left"][data-state="expanded"] > [data-slot="sidebar-container"] {
+    transition-duration: 0s !important;
+  }
+}
+/* SIDEBAR ON HOVER: end */
 
 
 /* 4. Default chat ========================================================== */
