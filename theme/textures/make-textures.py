@@ -19,10 +19,11 @@ STRENGTH = {"grain": 0.06, "topographic": 0.054, "plus": 0.06}
 
 
 # Contour lines are simplified before they're written: points that move a
-# line by less than TOLERANCE pixels are dropped, and the rest are written as
-# short relative steps. This keeps the topographic texture small (the theme
-# CSS limit is 100,000 characters) without changing how it looks.
-TOLERANCE = 0.3
+# line by less than TOLERANCE are dropped, and the rest are written as short
+# relative steps. This keeps the topographic texture small (the theme CSS
+# limit is 100,000 characters) without changing how it looks. It's in SVG
+# units, which topographic() scales up 4x, so .22 is under a screen pixel.
+TOLERANCE = 0.22
 
 
 def uri(svg):
@@ -91,49 +92,110 @@ def path_d(line):
     return out
 
 
-def topographic(a, T=360, N=72, levels=9, seed=3):
-    # contour lines of a smooth field built from sine waves that repeat every
-    # T pixels, so the tile joins up seamlessly (marching squares)
+def topographic(a, W=2048, H=1280, SC=4, STEP=5, mix=0.9, seed=21, budget=32000):
+    # Contour lines of a smooth height field, found with marching squares.
+    #
+    # The tile is W x H displayed pixels: bigger than a chat pane, and the
+    # pane doesn't scroll its background, so the pattern doesn't visibly
+    # repeat. The SVG is drawn SC times smaller and scaled up by
+    # background-size (stroke .25 x 4 = 1px), which keeps the numbers short.
+    #
+    # The field mixes two kinds of terrain, both wrapping at the tile edges
+    # so the tile joins up seamlessly in a pane bigger than it:
+    #   hills: scattered round hills and hollows (wrapped gaussian bumps)
+    #   waves: sine waves at many scales, weaker as they get smaller
+    # mix is the share of hills (0.9 = mostly hills, a little wave texture).
+    # Contour levels go from 14 down until the texture fits in budget
+    # characters of CSS.
     rnd = random.Random(seed)
-    waves = [(rnd.randint(-3, 3), rnd.randint(-3, 3), rnd.uniform(0.3, 1), rnd.uniform(0, 6.28)) for _ in range(9)]
-    waves = [w for w in waves if (w[0], w[1]) != (0, 0)]
-    f = lambda x, y: sum(am * math.sin(2 * math.pi * (kx * x + ky * y) / T + p) for kx, ky, am, p in waves)
-    s = T / N
-    g = [[f(i * s, j * s) for i in range(N + 1)] for j in range(N + 1)]
+    nx, ny = W // STEP, H // STEP
+    xs = [i * STEP for i in range(nx + 1)]
+    ys = [j * STEP for j in range(ny + 1)]
+
+    hills = [[0.0] * (nx + 1) for _ in ys]
+    for _ in range(60):
+        hx, hy, r = rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(50, 190)
+        h = (1 if rnd.random() < .75 else -.7) * rnd.uniform(.5, 1.4)
+        reach = 3.5 * r                                  # beyond this a bump adds ~nothing
+        ex = [math.exp(-(((x - hx + W / 2) % W - W / 2) ** 2) / (2 * r * r)) for x in xs]
+        for j, y in enumerate(ys):
+            dy = (y - hy + H / 2) % H - H / 2
+            if abs(dy) > reach: continue
+            ey = h * math.exp(-dy * dy / (2 * r * r))
+            row = hills[j]
+            for i in range(nx + 1):
+                row[i] += ey * ex[i]
+
+    waves = [[0.0] * (nx + 1) for _ in ys]
+    for _ in range(70):
+        kx, ky = rnd.randint(-12, 12), rnd.randint(-7, 7)
+        if (kx, ky) == (0, 0): continue
+        amp = rnd.uniform(.6, 1) / (math.hypot(kx / W, ky / H) * 640) ** 1.8
+        ph = rnd.uniform(0, 2 * math.pi)
+        # sin(u + v) = sin u cos v + cos u sin v, so each wave costs two
+        # short tables instead of a sine per grid point
+        su = [math.sin(2 * math.pi * kx * x / W + ph) for x in xs]
+        cu = [math.cos(2 * math.pi * kx * x / W + ph) for x in xs]
+        for j, y in enumerate(ys):
+            v = 2 * math.pi * ky * y / H
+            cv, sv = amp * math.cos(v), amp * math.sin(v)
+            row = waves[j]
+            for i in range(nx + 1):
+                row[i] += su[i] * cv + cu[i] * sv
+
+    def normalised(g):
+        flat = [v for row in g for v in row]
+        mean = sum(flat) / len(flat)
+        sd = math.sqrt(sum((v - mean) ** 2 for v in flat) / len(flat))
+        return [[(v - mean) / sd for v in row] for row in g]
+    hills, waves = normalised(hills), normalised(waves)
+    g = [[mix * h + (1 - mix) * w for h, w in zip(hr, wr)] for hr, wr in zip(hills, waves)]
     lo = min(map(min, g)); hi = max(map(max, g))
-    segs = []
-    for L in range(1, levels + 1):
-        v = lo + (hi - lo) * L / (levels + 1)
-        for j in range(N):
-            for i in range(N):
-                corners = [((i, j), g[j][i]), ((i + 1, j), g[j][i + 1]), ((i + 1, j + 1), g[j + 1][i + 1]), ((i, j + 1), g[j + 1][i])]
-                pts = []
-                for k in range(4):
-                    (p1, v1), (p2, v2) = corners[k], corners[(k + 1) % 4]
-                    if (v1 < v) != (v2 < v):
-                        t = (v - v1) / (v2 - v1)
-                        pts.append((round((p1[0] + t * (p2[0] - p1[0])) * s, 1), round((p1[1] + t * (p2[1] - p1[1])) * s, 1)))
-                if len(pts) == 2: segs.append(tuple(pts))
-                elif len(pts) == 4: segs += [(pts[0], pts[1]), (pts[2], pts[3])]
-    ends = {}
-    for n, (p, q) in enumerate(segs):
-        ends.setdefault(p, []).append(n); ends.setdefault(q, []).append(n)
-    used = [False] * len(segs); paths = []
-    for n in range(len(segs)):
-        if used[n]: continue
-        used[n] = True; line = list(segs[n])
-        for forward in (True, False):
-            while True:
-                tip = line[-1] if forward else line[0]
-                nxt = next((k for k in ends.get(tip, []) if not used[k]), None)
-                if nxt is None: break
-                used[nxt] = True
-                p, q = segs[nxt]; other = q if p == tip else p
-                line.append(other) if forward else line.insert(0, other)
-        paths.append(path_d(simplify(line, TOLERANCE)))
-    svg = (f"<svg xmlns='http://www.w3.org/2000/svg' width='{T}' height='{T}'><path d='{''.join(paths)}' "
-           f"fill='none' stroke='{C}' stroke-opacity='{a}' stroke-width='1'/></svg>")
-    return uri(svg), f"{T}px {T}px"
+
+    def lines(levels):
+        segs = []
+        for L in range(1, levels + 1):
+            v = lo + (hi - lo) * L / (levels + 1)
+            for j in range(ny):
+                r0, r1 = g[j], g[j + 1]
+                for i in range(nx):
+                    c = (r0[i], r0[i + 1], r1[i + 1], r1[i])
+                    if (min(c) >= v) or (max(c) < v): continue
+                    corners = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))
+                    pts = []
+                    for k in range(4):
+                        (x1, y1), v1 = corners[k], c[k]
+                        (x2, y2), v2 = corners[(k + 1) % 4], c[(k + 1) % 4]
+                        if (v1 < v) != (v2 < v):
+                            t = (v - v1) / (v2 - v1)
+                            pts.append((round((x1 + t * (x2 - x1)) * STEP / SC, 2),
+                                        round((y1 + t * (y2 - y1)) * STEP / SC, 2)))
+                    if len(pts) == 2: segs.append(tuple(pts))
+                    elif len(pts) == 4: segs += [(pts[0], pts[1]), (pts[2], pts[3])]
+        ends = {}
+        for n, (p, q) in enumerate(segs):
+            ends.setdefault(p, []).append(n); ends.setdefault(q, []).append(n)
+        used = [False] * len(segs); paths = []
+        for n in range(len(segs)):
+            if used[n]: continue
+            used[n] = True; line = list(segs[n])
+            for forward in (True, False):
+                while True:
+                    tip = line[-1] if forward else line[0]
+                    nxt = next((k for k in ends.get(tip, []) if not used[k]), None)
+                    if nxt is None: break
+                    used[nxt] = True
+                    p, q = segs[nxt]; other = q if p == tip else p
+                    line.append(other) if forward else line.insert(0, other)
+            if len(line) > 3:                            # drop tiny specks
+                paths.append(path_d(simplify(line, TOLERANCE)))
+        return (f"<svg xmlns='http://www.w3.org/2000/svg' width='{W // SC}' height='{H // SC}'>"
+                f"<path d='{''.join(paths)}' fill='none' stroke='{C}' stroke-opacity='{a}' stroke-width='.25'/></svg>")
+
+    for levels in range(14, 5, -1):
+        image = uri(lines(levels))
+        if len(image) <= budget: break
+    return image, f"{W}px {H}px"
 
 
 THEMES = [
