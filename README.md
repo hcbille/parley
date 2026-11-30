@@ -186,7 +186,7 @@ Pick another theme in T3 Code's settings. To remove these themes completely, del
 - This is an unofficial theme, not affiliated with T3 Code or with the colour schemes' authors. The palettes use each scheme's published colours; follow the links above for the originals.
 - Tested on macOS with T3 Code (Nightly) 0.1.14. The installer takes `--userdata` and `--app` for other setups, but these haven't been tried on Windows or Linux.
 - Only the CSS can change per project. The app-wide colours in `colours.json` apply everywhere.
-- T3 Code allows 100,000 characters of CSS per theme. With one messenger project, the largest theme (topographic) is about 73,000; the installer stops if a theme goes over.
+- T3 Code allows 100,000 characters of CSS per theme. The installer leaves out the comments and indentation of `theme.css`, so with one messenger project the largest theme (topographic) is about 50,000. It stops if a theme goes over. `--build` prints the CSS with its comments.
 
 ## License
 

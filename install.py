@@ -12,7 +12,7 @@
     python3 install.py --default-chat            turn the default chat style back on
     python3 install.py --dry-run                 show what would be written
     python3 install.py --check                   only check the theme against the installed app
-    python3 install.py --build                   print the base theme's CSS
+    python3 install.py --build                   print the base theme's CSS, comments included
 
 What it does
   1. Reads theme/theme.css, theme/colours.json, theme/palettes.json and
@@ -193,6 +193,25 @@ def build(projects, default_chat=True, colours=None, settings=None):
         s, e = part(css, 4)
         css = css[:s] + css[e:]
     return SETTINGS_TAG + json.dumps(settings or {}) + " */\n" + css
+
+
+# Strings and comments, in the order they start, so a "/*" inside a string
+# (or a url("…")) is never taken for a comment.
+_STRING_OR_COMMENT = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|/\*.*?\*/', re.S)
+
+
+def compact(css):
+    """The CSS as installed: no comments, indentation or blank lines (a third
+    smaller; T3 Code allows 100,000 characters per theme). The first line, the
+    saved settings, stays. Line breaks stay too, so it's still readable in
+    T3 Code's theme editor."""
+    tag = ""
+    if css.startswith(SETTINGS_TAG):
+        end = css.index(" */\n") + 4
+        tag, css = css[:end], css[end:]
+    css = _STRING_OR_COMMENT.sub(lambda m: "" if m.group(0).startswith("/*") else m.group(0), css)
+    lines = (ln.strip() for ln in css.split("\n"))
+    return tag + "\n".join(ln for ln in lines if ln) + "\n"
 
 
 # ---- T3 Code's data -----------------------------------------------------------
@@ -377,6 +396,7 @@ def install(args):
     backups = os.path.join(userdata, "theme-backups")
     stamp = time.strftime("%Y%m%d-%H%M%S")
     for tid, name, tcss in themes:
+        tcss = compact(tcss)
         if len(tcss) > CSS_LIMIT:
             sys.exit(f"{tid}: the CSS is {len(tcss):,} characters; T3 Code allows {CSS_LIMIT:,}.")
         target = os.path.join(themes_dir, f"{tid}.json")

@@ -895,60 +895,62 @@
     /* "Worked for…": centred pill; its clock time is hidden */
     & [data-timeline-row-kind="turn-fold"] {
       padding: 2px 0 var(--messenger-gap-switch) !important;
-    }
-    & [data-timeline-row-kind="turn-fold"] > div {
-      display: flex;
-      justify-content: center;
-      padding: 0 !important;
-      border: 0 !important;
-    }
-    & [data-timeline-row-kind="turn-fold"] > div > div > :not(button) {
-      display: none !important;
-    }
-    & [data-timeline-row-kind="turn-fold"] button {
-      gap: 6px !important;
-      padding: 3px 11px !important;
-      border-radius: 999px !important;
-      font-size: 11.5px !important;
-      color: var(--messenger-text) !important;
-      background: var(--messenger-them);
-      filter: var(--messenger-shadow);
+      & > div {
+        display: flex;
+        justify-content: center;
+        padding: 0 !important;
+        border: 0 !important;
+      }
+      & > div > div > :not(button) {
+        display: none !important;
+      }
+      & button {
+        gap: 6px !important;
+        padding: 3px 11px !important;
+        border-radius: 999px !important;
+        font-size: 11.5px !important;
+        color: var(--messenger-text) !important;
+        background: var(--messenger-them);
+        filter: var(--messenger-shadow);
+      }
     }
 
     /* steps and tool calls: a card per row, on the agent's side */
     & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-toggle"], [data-timeline-row-kind="work-live"]) {
       padding-bottom: var(--messenger-gap-same) !important;
-    }
-    & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-toggle"], [data-timeline-row-kind="work-live"]):not(:has([data-v2-item-type="approval_request"])) > div {
-      width: var(--messenger-worklog-width);
-      max-width: var(--messenger-bubble-max);
-      margin-left: 7px;
-      padding: 3px 10px !important;
-      border-radius: 10px;
-      border: 1px solid var(--messenger-worklog-line);
-      background: var(--messenger-worklog-card);
-      font-size: 12.5px;
-    }
-    & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-toggle"], [data-timeline-row-kind="work-live"]) > div :is(.text-sm, .text-secondary-label) {
-      font-size: 12.5px !important;
-      color: var(--messenger-text) !important;
-    }
-    & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-toggle"], [data-timeline-row-kind="work-live"]) > div svg {
-      color: var(--messenger-worklog-accent) !important;
+      &:not(:has([data-v2-item-type="approval_request"])) > div {
+        width: var(--messenger-worklog-width);
+        max-width: var(--messenger-bubble-max);
+        margin-left: 7px;
+        padding: 3px 10px !important;
+        border-radius: 10px;
+        border: 1px solid var(--messenger-worklog-line);
+        background: var(--messenger-worklog-card);
+        font-size: 12.5px;
+      }
+      & > div :is(.text-sm, .text-secondary-label) {
+        font-size: 12.5px !important;
+        color: var(--messenger-text) !important;
+      }
+      & > div svg {
+        color: var(--messenger-worklog-accent) !important;
+      }
     }
 
     /* "Ran 4 commands": no clock time; when opened, it and its list join
        into one card (header on top, steps below) */
-    & [data-timeline-row-kind="work-toggle"] button[aria-expanded] > div > :nth-child(2) {
-      display: none !important;
-    }
-    & [data-timeline-row-kind="work-toggle"]:has(button[aria-expanded="true"]) {
-      padding-bottom: 0 !important;
-    }
-    & [data-timeline-row-kind="work-toggle"]:has(button[aria-expanded="true"]) > div {
-      border-bottom: 0;
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
+    & [data-timeline-row-kind="work-toggle"] {
+      & button[aria-expanded] > div > :nth-child(2) {
+        display: none !important;
+      }
+      &:has(button[aria-expanded="true"]) {
+        padding-bottom: 0 !important;
+      }
+      &:has(button[aria-expanded="true"]) > div {
+        border-bottom: 0;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+      }
     }
     & [data-timeline-row-kind="work"]:has([data-tool-group-scroll]) > div {
       border-top: 0;
@@ -969,22 +971,24 @@
     /* one step: thin line between steps, faint chevron, icon coloured by type */
     & [data-timeline-row-kind] [data-work-entry-id] {
       border-top: 1px solid color-mix(in srgb, var(--messenger-worklog-line) 70%, transparent);
+      & > div:first-child > :nth-child(2) {
+        opacity: 0.45;
+      }
+      & span.tabular-nums.opacity-0 {
+        display: none !important;                                        /* the app's hover time on each step */
+      }
     }
-    & [data-timeline-row-kind] [data-work-entry-id] > div:first-child > :nth-child(2) {
-      opacity: 0.45;
-    }
-    & [data-timeline-row-kind] [data-work-entry-id] span.tabular-nums.opacity-0 {
-      display: none !important;                                          /* the app's hover time on each step */
-    }
-    & [data-v2-item-type="command_execution"][data-work-entry-id] svg { color: var(--step-command) !important; }
-    & [data-v2-item-type="file_change"][data-work-entry-id] svg       { color: var(--step-edit) !important; }
-    & :is([data-v2-item-type="file_search"], [data-v2-item-type="web_search"])[data-work-entry-id] svg { color: var(--step-search) !important; }
-    & [data-v2-item-type="dynamic_tool"][data-work-entry-id] svg      { color: var(--step-other) !important; }
-    & [data-v2-item-type="subagent"][data-work-entry-id] svg          { color: var(--step-agent) !important; }
-    & [data-v2-item-type="error"][data-work-entry-id] svg             { color: var(--step-error) !important; }
-    & [data-v2-item-type="command_execution"][data-work-entry-id] .text-secondary-label {   /* commands in monospace */
-      font-family: var(--font-mono, ui-monospace, monospace);
-      font-size: 11.5px !important;
+    & [data-work-entry-id] {
+      &[data-v2-item-type="command_execution"] svg { color: var(--step-command) !important; }
+      &[data-v2-item-type="file_change"] svg       { color: var(--step-edit) !important; }
+      &:is([data-v2-item-type="file_search"], [data-v2-item-type="web_search"]) svg { color: var(--step-search) !important; }
+      &[data-v2-item-type="dynamic_tool"] svg      { color: var(--step-other) !important; }
+      &[data-v2-item-type="subagent"] svg          { color: var(--step-agent) !important; }
+      &[data-v2-item-type="error"] svg             { color: var(--step-error) !important; }
+      &[data-v2-item-type="command_execution"] .text-secondary-label {   /* commands in monospace */
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: 11.5px !important;
+      }
     }
 
     /* a failed step: its card gets a red tint */
@@ -997,56 +1001,56 @@
     & [data-v2-item-type="reasoning"][data-work-entry-id] {
       border-top-color: transparent;
       padding: 3px 0;
-    }
-    & [data-v2-item-type="reasoning"][data-work-entry-id] > div:first-child {
-      margin: 0 var(--messenger-thought-inset-end) 0 var(--messenger-thought-inset-start);
-      padding: 1px 10px;
-      border: 1px dashed var(--messenger-worklog-dash);
-      border-radius: 14px;
-    }
-    & [data-v2-item-type="reasoning"][data-work-entry-id] > div:first-child > :nth-child(2) {
-      display: none !important;                                          /* arrow; the whole row still opens the thought */
-    }
-    & [data-v2-item-type="reasoning"][data-work-entry-id] > div:first-child > div:first-child > span:first-child {
-      display: none;
-    }
-    & [data-v2-item-type="reasoning"][data-work-entry-id] .text-secondary-label {
-      font-style: italic;
-      color: var(--messenger-meta) !important;
-    }
-    & [data-v2-item-type="reasoning"][data-work-entry-id] .text-secondary-label:not(:has(.text-secondary-label))::before {
-      content: var(--messenger-thinking-text);
-      margin-right: 6px;
-      font-style: normal;
-      font-weight: 600;
+      & > div:first-child {
+        margin: 0 var(--messenger-thought-inset-end) 0 var(--messenger-thought-inset-start);
+        padding: 1px 10px;
+        border: 1px dashed var(--messenger-worklog-dash);
+        border-radius: 14px;
+      }
+      & > div:first-child > :nth-child(2) {
+        display: none !important;                                        /* arrow; the whole row still opens the thought */
+      }
+      & > div:first-child > div:first-child > span:first-child {
+        display: none;
+      }
+      & .text-secondary-label {
+        font-style: italic;
+        color: var(--messenger-meta) !important;
+      }
+      & .text-secondary-label:not(:has(.text-secondary-label))::before {
+        content: var(--messenger-thinking-text);
+        margin-right: 6px;
+        font-style: normal;
+        font-weight: 600;
+      }
     }
 
     /* thoughts: dashed thought bubble with two small circles as its tail */
     & [data-timeline-row-kind="thinking"] {
       padding: 6px 0 var(--messenger-gap-same) 22px !important;
+      & > div {
+        position: relative;
+        width: fit-content;
+        max-width: var(--messenger-bubble-max);
+        padding: 4px 12px !important;
+        border-radius: 16px;
+        border: 1px dashed var(--messenger-worklog-dash);
+        font-style: italic;
+      }
+      & > div :is(.text-sm, .text-secondary-label) {
+        font-size: 12.5px !important;
+        color: var(--messenger-meta) !important;
+      }
+      & > div::before,
+      & > div::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        border: 1px dashed var(--messenger-worklog-dash);
+      }
+      & > div::before { width: 9px; height: 9px; left: -11px; bottom: -2px; }
+      & > div::after  { width: 5px; height: 5px; left: -19px; bottom: -8px; }
     }
-    & [data-timeline-row-kind="thinking"] > div {
-      position: relative;
-      width: fit-content;
-      max-width: var(--messenger-bubble-max);
-      padding: 4px 12px !important;
-      border-radius: 16px;
-      border: 1px dashed var(--messenger-worklog-dash);
-      font-style: italic;
-    }
-    & [data-timeline-row-kind="thinking"] > div :is(.text-sm, .text-secondary-label) {
-      font-size: 12.5px !important;
-      color: var(--messenger-meta) !important;
-    }
-    & [data-timeline-row-kind="thinking"] > div::before,
-    & [data-timeline-row-kind="thinking"] > div::after {
-      content: "";
-      position: absolute;
-      border-radius: 50%;
-      border: 1px dashed var(--messenger-worklog-dash);
-    }
-    & [data-timeline-row-kind="thinking"] > div::before { width: 9px; height: 9px; left: -11px; bottom: -2px; }
-    & [data-timeline-row-kind="thinking"] > div::after  { width: 5px; height: 5px; left: -19px; bottom: -8px; }
   }
 
   /* M. Notices, in both views. "Context compacted" becomes a centred pill
