@@ -267,8 +267,33 @@
   & [data-timeline-row-kind] [data-work-entry-id] {
     border-top: 1px solid var(--default-chat-step-line);
   }
-  & [data-timeline-row-kind] [data-work-entry-id] > div:first-child > :nth-child(2) {
+  & [data-timeline-row-kind] [data-work-entry-id] > div:first-child > span[aria-hidden="true"] {
     opacity: 0.45;
+  }
+
+  /* a step's time: on hover, just right of its card, level with the step,
+     so it never sits on the icon or the text. In a narrow chat (under
+     37rem) the app's own layout stays: the time shows at the end of the row. */
+  @container (min-width: 37rem) {
+    & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-live"]) {
+      anchor-scope: --step-card;
+    }
+    & :is([data-timeline-row-kind="work"], [data-timeline-row-kind="work-live"]) > div {
+      anchor-name: --step-card;
+    }
+    & [data-timeline-row-kind] [data-work-entry-id] {
+      anchor-scope: --step-line;
+    }
+    & [data-timeline-row-kind] [data-work-entry-id] > div:first-child {
+      anchor-name: --step-line;
+    }
+    & [data-timeline-row-kind] [data-work-entry-id] > div:first-child > span.tabular-nums.opacity-0 {
+      position: fixed !important;                                       /* fixed, so the open group's scroll box doesn't clip it */
+      left: calc(anchor(--step-card right) + var(--default-chat-time-gap));
+      top: anchor(--step-line center);
+      translate: 0 -50%;
+      margin: 0;
+    }
   }
   & [data-v2-item-type="command_execution"][data-work-entry-id] svg { color: var(--step-command) !important; }
   & [data-v2-item-type="file_change"][data-work-entry-id] svg       { color: var(--step-edit) !important; }
@@ -971,7 +996,7 @@
     /* one step: thin line between steps, faint chevron, icon coloured by type */
     & [data-timeline-row-kind] [data-work-entry-id] {
       border-top: 1px solid color-mix(in srgb, var(--messenger-worklog-line) 70%, transparent);
-      & > div:first-child > :nth-child(2) {
+      & > div:first-child > span[aria-hidden="true"] {
         opacity: 0.45;
       }
       & span.tabular-nums.opacity-0 {
