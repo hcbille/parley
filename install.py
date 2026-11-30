@@ -177,13 +177,14 @@ def build(projects, default_chat=True, colours=None, settings=None):
         css = fill_palette(css, colours)
     if projects:
         hooks = "\n  " + ",\n  ".join(hook(n, ids) for n, ids in projects) + "\n"
-        css = css.replace("MESSENGER_PROJECTS", hooks)
+        # Only the selectors: the comments name the placeholders too.
+        css = css.replace(":has(MESSENGER_PROJECTS)", f":has({hooks})")
         names = "\n".join(
             f":root:has(\n  {hook(n, ids)}\n) {{\n"
             f"  --messenger-name: {css_string(n)};\n"
             f"  --messenger-initials: {css_string(initials(n))};\n}}"
             for n, ids in projects)
-        css = css.replace("MESSENGER_NAMES", names)
+        css = css.replace("\nMESSENGER_NAMES\n", f"\n{names}\n")
     else:
         s, _ = part(css, 5)
         css = css[:s].rstrip() + "\n"
