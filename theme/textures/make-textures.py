@@ -66,19 +66,23 @@ def simplify(line, tol):
 
 
 def num(v):
-    # shortest form: 0.5 -> .5, -0.5 -> -.5, 3.0 -> 3
-    t = f"{round(v, 1):g}"
+    # shortest form: 0.5 -> .5, -0.5 -> -.5, 3.0 -> 3, -0.0 -> 0
+    v = round(v, 1) or 0.0
+    t = f"{v:g}"
     return t.replace("0.", ".", 1) if t.startswith(("0.", "-0.")) else t
 
 
-def path_d(line):
+def path_d(line, closed=False):
     # absolute start, then relative steps; a minus sign or a leading dot
-    # separates numbers by itself, so no space is needed before those
-    out = "M" + num(line[0][0]) + " " + num(line[0][1]) + "l"
+    # separates numbers by itself, so no space is needed before those.
+    # Track the rounded SVG pen position so cumulative rounding doesn't drift.
+    px, py = round(line[0][0], 1) or 0.0, round(line[0][1], 1) or 0.0
+    out = "M" + num(px) + " " + num(py) + "l"
     first = True
-    px, py = line[0]
-    for x, y in line[1:]:
-        for v in (num(x - px), num(y - py)):
+    pts = line[1:-1] if closed and len(line) >= 3 else line[1:]
+    for x, y in pts:
+        dx, dy = round(x - px, 1) or 0.0, round(y - py, 1) or 0.0
+        for v in (num(dx), num(dy)):
             if not first and not v.startswith(("-", ".")):
                 out += " "
             elif not first and v.startswith(".") and "." in prev:
@@ -88,11 +92,14 @@ def path_d(line):
             out += v
             prev = v
             first = False
-        px, py = x, y
+        px += dx
+        py += dy
+    if closed and len(line) >= 3:
+        out += "z"
     return out
 
 
-def topographic(a, W=2048, H=1280, SC=4, STEP=5, mix=0.9, seed=21, budget=32000):
+def topographic(a, W=2048, H=1280, SC=4, STEP=5, mix=0.9, seed=21, budget=24000):
     # Contour lines of a smooth height field, found with marching squares.
     #
     # The tile is W x H displayed pixels: bigger than a chat pane, and the
@@ -187,10 +194,15 @@ def topographic(a, W=2048, H=1280, SC=4, STEP=5, mix=0.9, seed=21, budget=32000)
                     used[nxt] = True
                     p, q = segs[nxt]; other = q if p == tip else p
                     line.append(other) if forward else line.insert(0, other)
-            if len(line) > 3:                            # drop tiny specks
-                paths.append(path_d(simplify(line, TOLERANCE)))
+            length = sum(math.hypot(x2 - x1, y2 - y1) for (x1, y1), (x2, y2) in zip(line, line[1:]))
+            if len(line) >= 8 and length >= 12:          # drop tiny peak/valley specks
+                closed = line[0] == line[-1]
+                simple = simplify(line, TOLERANCE)
+                if not (closed and len(simple) <= 6):
+                    paths.append(path_d(simple, closed))
         return (f"<svg xmlns='http://www.w3.org/2000/svg' width='{W // SC}' height='{H // SC}'>"
-                f"<path d='{''.join(paths)}' fill='none' stroke='{C}' stroke-opacity='{a}' stroke-width='.25'/></svg>")
+                f"<path d='{''.join(paths)}' fill='none' stroke='{C}' stroke-opacity='{a}' "
+                f"stroke-width='.25' stroke-linecap='round' stroke-linejoin='round'/></svg>")
 
     for levels in range(14, 5, -1):
         image = uri(lines(levels))

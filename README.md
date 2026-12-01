@@ -1,11 +1,11 @@
 # Parley
 
-Chat themes for [T3 Code](https://github.com/pingdotgg/t3code), with eight colour palettes, four backgrounds and two chat styles:
+Chat themes for [T3 Code](https://github.com/pingdotgg/t3code), with thirteen colour palettes (five paired for automatic light/dark switching), four backgrounds, optional custom wallpapers and two chat styles:
 
 - **Messenger**, for the projects you pick: chat bubbles on both sides, the project as a contact in the header, and a pill-shaped composer that says "Message ‹project›". The agent's background work stays hidden while you chat, and shows up in the chat when you want to see it (see [Work log on demand](#work-log-on-demand)).
 - **Default chat**, for every other project: your messages in bubbles, replies with a thin accent line, steps as small cards, and "Worked for…" as a divider.
 
-The default is Solarized Dark with a cyan accent. You can pick another palette or accent, or give your own hex colours.
+The default is Solarized Dark with a cyan accent. You can pick another palette or accent, pair a light and dark palette with `--auto`, or give your own hex colours.
 
 ![Messenger look in a project called t3code, Solarized Dark with the topographic background](screenshots/messenger.png)
 
@@ -26,7 +26,7 @@ To look at that work, toggle the **thread details panel** (the button at the top
 - "Worked for…" as a small centred pill, like a date in a messaging app,
 - a "work log" tag next to the project's name in the header, so you can see the mode is on.
 
-Toggle the panel off and the chat is just the conversation again. Nothing is removed; it's the app's own rows, shown or hidden, so live updates keep working while the agent runs. Approval requests always show, so you never miss one.
+Toggle the panel off and the chat is just the conversation again. Nothing is removed; it's the app's own rows, shown or hidden, so live updates keep working while the agent runs. Approval requests, interactive prompts, errors and usage-limit notices always show, so you never miss one.
 
 ## Backgrounds
 
@@ -42,18 +42,23 @@ The plain theme has no texture in other projects. The textures take their colour
 
 ## Palettes
 
-| Palette | Accent | |
-| --- | --- | --- |
-| [Solarized Dark](https://ethanschoonover.com/solarized/) (default) | cyan | ![Solarized Dark](screenshots/palettes/solarized-dark.png) |
-| [Solarized Light](https://ethanschoonover.com/solarized/) | cyan | ![Solarized Light](screenshots/palettes/solarized-light.png) |
-| [Nord](https://www.nordtheme.com) | cyan | ![Nord](screenshots/palettes/nord.png) |
-| [Dracula](https://draculatheme.com) | violet | ![Dracula](screenshots/palettes/dracula.png) |
-| [Gruvbox Dark](https://github.com/morhetz/gruvbox) | orange | ![Gruvbox Dark](screenshots/palettes/gruvbox-dark.png) |
-| [One Dark](https://github.com/atom/atom/tree/master/packages/one-dark-syntax) | blue | ![One Dark](screenshots/palettes/one-dark.png) |
-| [Tokyo Night](https://github.com/enkia/tokyo-night-vscode-theme) | blue | ![Tokyo Night](screenshots/palettes/tokyo-night.png) |
-| [Catppuccin Mocha](https://catppuccin.com) | violet | ![Catppuccin Mocha](screenshots/palettes/catppuccin-mocha.png) |
+| Palette | Mode | Accent | Pair (`--auto`) | |
+| --- | --- | --- | --- | --- |
+| [Solarized Dark](https://ethanschoonover.com/solarized/) (default) | dark | cyan | Solarized Light | ![Solarized Dark](screenshots/palettes/solarized-dark.png) |
+| [Solarized Light](https://ethanschoonover.com/solarized/) | light | cyan | Solarized Dark | ![Solarized Light](screenshots/palettes/solarized-light.png) |
+| [Nord](https://www.nordtheme.com) | dark | cyan | — | ![Nord](screenshots/palettes/nord.png) |
+| [Dracula](https://draculatheme.com) | dark | violet | — | ![Dracula](screenshots/palettes/dracula.png) |
+| [Gruvbox Dark](https://github.com/morhetz/gruvbox) | dark | orange | Gruvbox Light | ![Gruvbox Dark](screenshots/palettes/gruvbox-dark.png) |
+| [Gruvbox Light](https://github.com/morhetz/gruvbox) | light | orange | Gruvbox Dark | |
+| [One Dark](https://github.com/atom/atom/tree/master/packages/one-dark-syntax) | dark | blue | — | ![One Dark](screenshots/palettes/one-dark.png) |
+| [Tokyo Night](https://github.com/enkia/tokyo-night-vscode-theme) | dark | blue | Tokyo Night Day | ![Tokyo Night](screenshots/palettes/tokyo-night.png) |
+| [Tokyo Night Day](https://github.com/enkia/tokyo-night-vscode-theme) | light | blue | Tokyo Night | |
+| [Catppuccin Mocha](https://catppuccin.com) | dark | violet | Catppuccin Latte | ![Catppuccin Mocha](screenshots/palettes/catppuccin-mocha.png) |
+| [Catppuccin Latte](https://catppuccin.com) | light | violet | Catppuccin Mocha | |
+| [Rosé Pine](https://rosepinetheme.com) | dark | violet | Rosé Pine Dawn | |
+| [Rosé Pine Dawn](https://rosepinetheme.com) | light | violet | Rosé Pine | |
 
-The palette shots show the default chat style.
+The palette shots show the default chat style. Pass `--auto` with any paired palette (for example `python3 install.py --palette catppuccin-mocha --auto`) to install a single theme that switches automatically between its light and dark variants with your system appearance.
 
 ### Accents and your own colours
 
@@ -71,7 +76,7 @@ python3 install.py --palette nord --accent "#f2a65a" --colour background=#232831
 | `background` | The chat |
 | `surface` | Panels, the composer, the agent's bubbles |
 | `subtle`, `muted` | Faint text and lines, secondary text |
-| `text`, `strong`, `bright` | Body text, emphasised text, text on strong highlights |
+| `text`, `strong`, `bright`, `me-text` | Body text, emphasised text, text on strong highlights, text in your bubbles (auto-adjusted for WCAG AA contrast by default) |
 | `yellow` … `green` | The eight hues: accents, warnings, errors, code |
 | `sidebar` | The sidebar (without it, a little darker than the background) |
 
@@ -123,14 +128,24 @@ python3 install.py --no-default-chat                        # other projects kee
 python3 install.py --default-chat                           # turn it back on
 python3 install.py --sidebar-on-hover                       # open sidebar hides until you point at the left edge
 python3 install.py --no-sidebar-on-hover                    # the sidebar stays put again
-python3 install.py --palette nord --accent green            # colours, see above
-python3 install.py --dry-run                                # show what would be written
+python3 install.py --hover-actions                          # reveal copy/edit/fork/reply on bubble hover (default)
+python3 install.py --no-hover-actions                       # hide message action buttons in messenger projects
+python3 install.py --palette nord --accent green            # colours, see above (accepts id or display name)
+python3 install.py --palette solarized-dark --auto          # pair light and dark variants for system appearance
+python3 install.py --no-auto                                # single light or dark theme again
+python3 install.py --wallpaper ~/Pictures/bg.jpg            # add a Wallpaper theme using your own image (<= 16 MB)
+python3 install.py --wallpaper ~/Pictures/bg.jpg --wallpaper-opacity 0.3
+python3 install.py --no-wallpaper                           # remove the custom wallpaper theme
+python3 install.py --uninstall                              # back up and remove installed Parley themes
+python3 install.py --dry-run                                # show what would be written or removed
 python3 install.py --check                                  # check the theme against the installed app
 ```
 
 The installer saves your choices in the installed theme. Running it again asks with the same answers filled in, and when it runs with options or without a terminal it keeps the rest of them.
 
-With `--sidebar-on-hover`, the sidebar takes no room while it's open: it waits off the left edge, and slides in over the chat when you point at the window's left edge. It stays while the pointer or the keyboard focus is in it. Close the sidebar in the app as usual for T3 Code's own hidden state. (A sidebar closed in the app can't open on hover: the app makes it ignore the mouse and keyboard while it's closed.)
+With `--sidebar-on-hover`, the sidebar takes no room while it's open: it waits off the left edge with a faint edge handle, and slides in over the chat when you point at the window's left edge. It stays while the pointer or the keyboard focus is in it. Close the sidebar in the app as usual for T3 Code's own hidden state. (A sidebar closed in the app can't open on hover: the app makes it ignore the mouse and keyboard while it's closed.)
+
+With `--wallpaper`, the image (`.webp`, `.png`, `.jpg` or `.jpeg`, up to 16 MB) is copied beside a new `"… · Wallpaper"` theme and shown via T3 Code's native `var(--theme-background-image)` under a palette-tinted scrim so text stays readable in both light and dark modes. Tune the image's visibility with `--wallpaper-opacity` (`0.0` to `1.0`, default `0.25`).
 
 ## How the messenger look works
 
@@ -146,10 +161,10 @@ The installer writes these hooks for you. It finds each project's id in T3 Code'
 
 In a messenger project:
 
-- **Work log:** hidden while you chat, shown between the bubbles while the thread details panel is open. See [Work log on demand](#work-log-on-demand).
-- **Hidden:** the thread title in the header, the copy, fork and reply buttons on messages, the attach button, and the row under the composer (branch, access mode). The model picker only shows while the composer is empty.
+- **Work log:** hidden while you chat (errors, approvals and interactive prompts stay visible), shown between the bubbles while the thread details panel is open. See [Work log on demand](#work-log-on-demand).
+- **Hidden / hover-only:** the thread title in the header, the attach button, and the row under the composer (branch, access mode). Message action buttons (copy, edit, fork, reply) reveal cleanly beside each bubble on hover by default (pass `--no-hover-actions` to hide them completely). The model picker only shows while the composer is empty.
 - **Times:** each time sits on the last line of its message, the way messaging apps do it.
-- **Typing:** while the agent works, the header says "typing…" and a bubble with three dots shows.
+- **Typing:** while the agent works, the header avatar shows a pulsing status dot, the header says "typing…", and a bubble with three dots shows.
 
 ## Make it yours
 
@@ -175,22 +190,36 @@ python3 install.py --check
 It reads every attribute, class and variable the theme's selectors rely on, then looks for each one in the installed app (inside its `app.asar`, read-only). Anything missing is listed with the part of the theme that uses it:
 
 ```
-T3 Code 0.1.14-nightly.20261129.5438: checked 76 names the theme relies on (27 attributes, 27 values, 20 classes, 2 variables).
+T3 Code 0.1.14-nightly.20261130.5492: checked 122 names the theme relies on (33 attributes, 48 values, 29 classes, 12 variables).
 All found. The theme matches this version of the app.
 ```
 
-The installer runs the check at the end, too. It looks for the app in `/Applications` and `~/Applications`. For a copy somewhere else, pass `--app "/path/to/T3 Code.app"` or the path to its `app.asar`.
+The installer runs the check at the end, too. It looks for the app in the standard macOS, Windows and Linux locations. For a copy somewhere else, pass `--app "/path/to/T3 Code.app"` or the path to its `app.asar`.
+
+## Tests
+
+Run the unit test suite (standard library only, no extra packages):
+
+```sh
+python3 -m unittest discover -s tests -v
+```
 
 ## Undo
 
-Pick another theme in T3 Code's settings. To remove these themes completely, delete `parley.json` and the three `parley-*.json` files from `~/.t3/userdata/themes/`. Each install first backs up any theme it replaces to `~/.t3/userdata/theme-backups/`.
+Pick another theme in T3 Code's settings. To remove installed Parley themes cleanly (including any wallpaper image), run:
+
+```sh
+python3 install.py --uninstall
+```
+
+Each install and uninstall backs up any replaced or removed theme to `~/.t3/userdata/theme-backups/` (keeping the latest 5 backups per theme).
 
 ## Notes
 
 - This is an unofficial theme, not affiliated with T3 Code or with the colour schemes' authors. The palettes use each scheme's published colours; follow the links above for the originals.
-- Tested on macOS with T3 Code (Nightly) 0.1.14. The installer takes `--userdata` and `--app` for other setups, but these haven't been tried on Windows or Linux.
+- Tested on macOS with T3 Code (Nightly) 0.1.14. The installer auto-detects default data and app paths on macOS, Windows and Linux, and accepts `--userdata` and `--app` for custom setups.
 - Only the CSS can change per project. The app-wide colours in `colours.json` apply everywhere.
-- T3 Code allows 100,000 characters of CSS per theme. The installer leaves out the comments and indentation of `theme.css`, so with one messenger project the largest theme (topographic) is about 50,000. It stops if a theme goes over. `--build` prints the CSS with its comments.
+- T3 Code allows 100,000 characters of CSS per theme. The installer leaves out the comments and indentation of `theme.css`, so with one messenger project the largest theme (topographic) is about 64,000 (about 82,000 with `--auto` light/dark). It stops if a theme goes over. `--build` prints the CSS with its comments.
 
 ## License
 
