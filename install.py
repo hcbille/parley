@@ -743,7 +743,7 @@ def install(args):
     if args.no_projects:
         names = []
     elif args.project:
-        names = args.project
+        names = [p.strip() for p in args.project if p.strip()]
     if args.palette:
         new_pid = normalize_palette(args.palette, palettes)
         if new_pid != palette_id:
@@ -1176,7 +1176,7 @@ def main():
             pair_colours, _, pair_appearance = palette_colours(pair_id, accent)
         hover_actions = False if args.no_hover_actions else True
         out = build(
-            [(n, []) for n in args.project or []],
+            [(n.strip(), []) for n in (args.project or []) if n.strip()],
             not args.no_default_chat, colours,
             sidebar_hover=args.sidebar_on_hover,
             hover_actions=hover_actions,
