@@ -752,6 +752,17 @@
     font-size: var(--messenger-time-size) !important;
     color: var(--messenger-meta) !important;
   }
+  /* yours, pictures only (no text): the app stretches the picture's frame
+     to the bubble's width (kept wide enough for the time), which showed as a
+     dark strip beside a narrow picture. The frame now hugs the picture,
+     centred in the bubble, and is see-through, so the bubble shows behind
+     a picture's transparent or rounded corners, without the app's thin
+     outline (a ring drawn on ::after). */
+  & [data-message-role="user"] [data-user-message-bubble]:not(.bg-message, .p-3) .grid > div {
+    justify-self: center;
+    background: none !important;
+    &::after { content: none !important; }
+  }
 
   /* G. "Working for…": the typing bubble with wave dots */
   & [data-timeline-row-kind="working"] > div {
