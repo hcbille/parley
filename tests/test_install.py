@@ -222,11 +222,14 @@ class CliEndToEndTests(unittest.TestCase):
         )
 
     def test_build_validates_colours_and_case_folds_accent_and_palette(self):
-        ok = self._run("--build", "--palette", "Solarized Dark", "--accent", "Magenta",
-                       "--colour", "background=#101820", "--auto", "--no-hover-actions")
+        ok = self._run("--build", "--project", " Juniper ", "--palette", "Solarized Dark",
+                       "--accent", "Magenta", "--colour", "background=#101820",
+                       "--auto", "--no-hover-actions")
         self.assertEqual(ok.returncode, 0, ok.stderr)
         self.assertIn("--palette-background: #101820;", ok.stdout)
         self.assertIn(":root.dark {", ok.stdout)
+        self.assertIn('[aria-label$=", Juniper"]', ok.stdout)
+        self.assertIn('--messenger-name: "Juniper";', ok.stdout)
         self.assertNotIn("--messenger-me-bubble", ok.stdout)
 
         bad_slot = self._run("--build", "--colour", "bogus=#112233")
