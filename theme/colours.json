@@ -1,5 +1,5 @@
 {
-  "_about": "T3 Code colour roles, written in palette names. Each value is a palette colour (background, surface, subtle, muted, text, strong, bright, accent, sidebar, or a hue: yellow, orange, red, magenta, violet, blue, cyan, green), a hex colour, or mix(a N%, b): N% of a with the rest b. install.py fills in the palette you pick from palettes.json. The theme name and light or dark come from the palette.",
+  "_about": "T3 Code colour roles, written in palette names. Each value is a palette colour (background, surface, subtle, muted, text, strong, bright, accent, sidebar, or a hue: yellow, orange, red, magenta, violet, blue, cyan, green), a hex colour, mix(a N%, b): N% of a with the rest b, or contrast(bg, fg1, fg2): whichever of fg1 or fg2 has higher WCAG contrast against bg. install.py fills in the palette you pick from palettes.json. The theme name and light or dark come from the palette.",
   "version": 1,
   "canvas": "background",
   "accent": "accent",
@@ -23,14 +23,14 @@
     "focus": "accent",
 
     "accent": "accent",
-    "accentForeground": "background",
+    "accentForeground": "contrast(accent, background, bright)",
     "accentSurface": "mix(accent 16%, background)",
     "accentSurfaceForeground": "strong",
     "secondary": "surface",
     "secondaryForeground": "strong",
     "muted": "surface",
     "mutedForeground": "muted",
-    "placeholder": "subtle",
+    "placeholder": "mix(muted 50%, text)",
     "secondaryLabel": "muted",
     "iconMuted": "muted",
 
@@ -44,10 +44,10 @@
     "updateForeground": "blue",
     "updateSurface": "mix(background 82%, blue)",
 
-    "messageSurface": "mix(accent 24%, surface)",
-    "messageForeground": "strong",
+    "messageSurface": "mix(accent 22%, surface)",
+    "messageForeground": "me-text",
     "messageAction": "accent",
-    "messageActionForeground": "background",
+    "messageActionForeground": "contrast(accent, background, bright)",
     "messageActionHover": "mix(accent 87%, bright)",
     "codeBackground": "surface",
     "codeForeground": "strong",
@@ -55,7 +55,7 @@
     "searchMatchBackground": "mix(background 45%, yellow)",
     "searchMatchForeground": "bright",
     "searchMatchActiveBackground": "orange",
-    "searchMatchActiveForeground": "bright",
+    "searchMatchActiveForeground": "contrast(orange, background, bright)",
 
     "sidebar": "sidebar",
     "sidebarForeground": "strong",
