@@ -36,6 +36,9 @@ AUTO_PAIRS: list[tuple[str, str, str]] = [
     ("tokyo-night-pair", "tokyo-night-day", "tokyo-night"),
     ("catppuccin-pair", "catppuccin-latte", "catppuccin-mocha"),
     ("rose-pine-pair", "rose-pine-dawn", "rose-pine"),
+    ("trans-pair", "trans-light", "trans-dark"),
+    ("palestine-pair", "palestine-light", "palestine-dark"),
+    ("irish-pair", "irish-light", "irish-dark"),
 ]
 
 DARK_ONLY_PALETTES: list[str] = []
