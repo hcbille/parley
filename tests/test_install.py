@@ -125,6 +125,7 @@ class CssBuildAndSizeTests(unittest.TestCase):
         self.assertIn("--messenger-me-bubble", css_default)
         self.assertNotIn("HIDE ACTIONS:", css_default)
         self.assertNotIn("sidebar-gap", css_default)
+        self.assertNotIn("data-popup-open", css_default)
         self.assertIn('[aria-label$=", Juniper"]', css_default)
         self.assertNotIn("MESSENGER_PROJECTS", install.compact(css_default))
         self.assertNotIn("MESSENGER_NAMES", install.compact(css_default))
@@ -134,6 +135,7 @@ class CssBuildAndSizeTests(unittest.TestCase):
         self._assert_balanced(css_hide)
         self.assertNotIn("--messenger-me-bubble", css_hide)
         self.assertIn("sidebar-gap", css_hide)
+        self.assertIn("data-popup-open", css_hide)
         self.assertIn("HIDE ACTIONS:", css_hide)
 
         # No projects, no default chat
