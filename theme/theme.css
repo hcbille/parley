@@ -231,10 +231,11 @@
    --sidebar-on-hover; otherwise the installer leaves it out.
    The sidebar, while it's open in the app, hides off the left edge and the
    chat takes its room. Move the pointer to the left edge and it slides in over
-   the chat, fully usable; it stays while the pointer or the keyboard focus is
-   in it. A short delay on both ways keeps it from flicking open or shut when
-   the pointer only passes by. Close it in the app (the toggle or its
-   shortcut) for the app's own hidden state, with no hover. */
+   the chat, fully usable; it stays while the pointer, keyboard focus, or a
+   popup triggered from inside it (like the project switcher) is open. A short
+   delay on both ways keeps it from flicking open or shut when the pointer only
+   passes by. Close it in the app (the toggle or its shortcut) for the app's
+   own hidden state, with no hover. */
 [data-slot="sidebar"][data-side="left"][data-state="expanded"] {
   & > [data-slot="sidebar-gap"] {
     width: 0 !important;
@@ -260,12 +261,12 @@
     ) 4px center / 3px 36px no-repeat;
     transition: opacity 0.18s ease;
   }
-  & > [data-slot="sidebar-container"]:is(:hover, :focus-within) {
+  & > [data-slot="sidebar-container"]:is(:hover, :focus-within, :has([data-popup-open])) {
     translate: 0 0;
     box-shadow: var(--sidebar-hover-shadow);
     transition-delay: 0.08s !important;
   }
-  & > [data-slot="sidebar-container"]:is(:hover, :focus-within)::after {
+  & > [data-slot="sidebar-container"]:is(:hover, :focus-within, :has([data-popup-open]))::after {
     opacity: 0;
   }
 }
