@@ -55,7 +55,7 @@ class ColourAndContrastTests(unittest.TestCase):
 
     def test_all_palettes_resolve_and_meet_wcag_targets(self):
         palettes = install.load_palettes()
-        self.assertGreaterEqual(len(palettes), 13)
+        self.assertGreaterEqual(len(palettes), 16)
         for pid, p in palettes.items():
             with self.subTest(palette=pid):
                 colours, name, appearance = install.palette_colours(pid)
@@ -89,6 +89,9 @@ class ColourAndContrastTests(unittest.TestCase):
     def test_normalize_palette_case_and_display_name(self):
         palettes = install.load_palettes()
         self.assertEqual(install.normalize_palette("Nord", palettes), "nord")
+        self.assertEqual(install.normalize_palette("Nord Light", palettes), "nord-light")
+        self.assertEqual(install.normalize_palette("Dracula Alucard", palettes), "dracula-alucard")
+        self.assertEqual(install.normalize_palette("One Light", palettes), "one-light")
         self.assertEqual(install.normalize_palette("Solarized Dark", palettes), "solarized-dark")
         self.assertEqual(install.normalize_palette("Rose Pine", palettes), "rose-pine")
         self.assertEqual(install.normalize_palette("Rosé Pine Dawn", palettes), "rose-pine-dawn")
@@ -245,6 +248,23 @@ class CliEndToEndTests(unittest.TestCase):
                 f.write(b"\x89PNG\r\n\x1a\n" + b"\x00" * 32)
 
             # Install with auto light/dark + custom wallpaper + hover actions off
+            res = self._run(
+                "--userdata", tmp, "--app", os.path.join(tmp, "missing.asar"),
+                "--project", "Juniper", "--palette", "Catppuccin Mocha", "--auto",
+                "--no-hover-actions", "--wallpaper", wp_src, "--wallpaper-opacity", "0.3",
+            )
+            self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+            self.assertNotIn("Appearance mode to", res.stdout)
+
+            # Single-appearance install prints an Appearance mode notice
+            res_single = self._run(
+                "--userdata", tmp, "--app", os.path.join(tmp, "missing.asar"),
+                "--palette", "nord", "--no-auto",
+            )
+            self.assertEqual(res_single.returncode, 0, res_single.stderr + res_single.stdout)
+            self.assertIn("Appearance mode to Dark", res_single.stdout)
+
+            # Restore auto mode with Catppuccin Mocha for the remaining assertions below
             res = self._run(
                 "--userdata", tmp, "--app", os.path.join(tmp, "missing.asar"),
                 "--project", "Juniper", "--palette", "Catppuccin Mocha", "--auto",

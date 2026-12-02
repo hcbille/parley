@@ -914,6 +914,10 @@ def install(args):
     if not args.dry_run:
         print(f"Old versions, if any, are in {backups} (latest {BACKUP_KEEP} kept per theme).\n"
               "Pick a theme in T3 Code's settings. If it was already picked, switch to another and back.")
+        if not auto_mode:
+            mode_label = "Dark" if appearance == "dark" else "Light"
+            auto_hint = " (or re-run with --auto for both)" if pair_id else ""
+            print(f"Note: this is a {appearance} theme — set T3 Code's Appearance mode to {mode_label}{auto_hint}.")
     print()
     check(args)       # warns only
 
