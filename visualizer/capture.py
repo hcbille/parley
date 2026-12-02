@@ -27,13 +27,16 @@ SHOTS_DIR = REPO_ROOT / "screenshots"
 
 AUTO_PAIRS: list[tuple[str, str, str]] = [
     ("solarized-pair", "solarized-light", "solarized-dark"),
+    ("nord-pair", "nord-light", "nord"),
+    ("dracula-pair", "dracula-alucard", "dracula"),
     ("gruvbox-pair", "gruvbox-light", "gruvbox-dark"),
+    ("one-pair", "one-light", "one-dark"),
     ("tokyo-night-pair", "tokyo-night-day", "tokyo-night"),
     ("catppuccin-pair", "catppuccin-latte", "catppuccin-mocha"),
     ("rose-pine-pair", "rose-pine-dawn", "rose-pine"),
 ]
 
-DARK_ONLY_PALETTES: list[str] = ["nord", "dracula", "one-dark"]
+DARK_ONLY_PALETTES: list[str] = []
 
 BACKGROUNDS: list[tuple[str, str]] = [
     ("dots", "plain"),
@@ -266,7 +269,7 @@ async def capture_all(args: argparse.Namespace) -> None:
                 await br.screenshot(SHOTS_DIR / "custom.png")
                 print("  ✓ screenshots/custom.png")
 
-            # 5. All 13 Palettes (5 split Light/Dark --auto pair cards + 3 dark-only)
+            # 5. All 16 Palettes (8 split Light/Dark --auto pair cards)
             if "palettes" in groups:
                 await br.set_viewport(1280, 800, 1.25)
                 for slug, light_id, dark_id in AUTO_PAIRS:

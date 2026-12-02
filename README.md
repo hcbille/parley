@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Calm chat themes for <a href="https://github.com/pingdotgg/t3code">T3 Code</a>.</strong><br />
-  Two chat styles · 13 palettes (5 auto light/dark pairs) · 4 textures + custom wallpapers · Python stdlib only.
+  Two chat styles · 16 palettes (8 auto light/dark pairs) · 4 textures + custom wallpapers · Python stdlib only.
 </p>
 
 <p align="center">
@@ -80,23 +80,23 @@ Toggle the panel off and the thread returns to pure conversation. Nothing is rem
 
 ## Palettes
 
-Thirteen curated palettes with automatic WCAG AA bubble contrast. Five pairs support `--auto` to switch smoothly between light and dark with your system appearance.
+Sixteen curated palettes (8 light/dark pairs) with automatic WCAG AA bubble contrast. Every palette supports `--auto` to switch smoothly between light and dark with your system appearance:
 
-### Paired light & dark (`--auto`)
+```sh
+python3 install.py --palette nord --auto
+```
 
-| [Solarized](https://ethanschoonover.com/solarized/) · `solarized-dark` / `solarized-light` (default, cyan) | [Gruvbox](https://github.com/morhetz/gruvbox) · `gruvbox-dark` / `gruvbox-light` (orange) |
+| [Solarized](https://ethanschoonover.com/solarized/) · `solarized-dark` / `solarized-light` (default, cyan) | [Nord](https://www.nordtheme.com) · `nord` / `nord-light` (cyan) |
 | --- | --- |
-| ![Solarized Light and Dark split](screenshots/palettes/solarized-pair.png) | ![Gruvbox Light and Dark split](screenshots/palettes/gruvbox-pair.png) |
-| **[Tokyo Night](https://github.com/enkia/tokyo-night-vscode-theme)** · `tokyo-night` / `tokyo-night-day` (blue) | **[Catppuccin](https://catppuccin.com)** · `catppuccin-mocha` / `catppuccin-latte` (violet) |
-| ![Tokyo Night Day and Night split](screenshots/palettes/tokyo-night-pair.png) | ![Catppuccin Latte and Mocha split](screenshots/palettes/catppuccin-pair.png) |
-| **[Rosé Pine](https://rosepinetheme.com)** · `rose-pine` / `rose-pine-dawn` (violet) | **Try any pair automatically** |
-| ![Rosé Pine Dawn and Rosé Pine split](screenshots/palettes/rose-pine-pair.png) | `python3 install.py --palette catppuccin-mocha --auto`<br /><br />Writes a single theme whose light and dark variants track your OS appearance automatically. |
+| ![Solarized Light and Dark split](screenshots/palettes/solarized-pair.png) | ![Nord Light and Dark split](screenshots/palettes/nord-pair.png) |
+| **[Dracula](https://draculatheme.com)** · `dracula` / `dracula-alucard` (violet) | **[Gruvbox](https://github.com/morhetz/gruvbox)** · `gruvbox-dark` / `gruvbox-light` (orange) |
+| ![Dracula Alucard and Dark split](screenshots/palettes/dracula-pair.png) | ![Gruvbox Light and Dark split](screenshots/palettes/gruvbox-pair.png) |
+| **[One](https://github.com/atom/atom/tree/master/packages/one-dark-syntax)** · `one-dark` / `one-light` (blue) | **[Tokyo Night](https://github.com/enkia/tokyo-night-vscode-theme)** · `tokyo-night` / `tokyo-night-day` (blue) |
+| ![One Light and Dark split](screenshots/palettes/one-pair.png) | ![Tokyo Night Day and Night split](screenshots/palettes/tokyo-night-pair.png) |
+| **[Catppuccin](https://catppuccin.com)** · `catppuccin-mocha` / `catppuccin-latte` (violet) | **[Rosé Pine](https://rosepinetheme.com)** · `rose-pine` / `rose-pine-dawn` (violet) |
+| ![Catppuccin Latte and Mocha split](screenshots/palettes/catppuccin-pair.png) | ![Rosé Pine Dawn and Rosé Pine split](screenshots/palettes/rose-pine-pair.png) |
 
-### Dark palettes
-
-| [Nord](https://www.nordtheme.com) · `nord` (cyan) | [Dracula](https://draculatheme.com) · `dracula` (violet) | [One Dark](https://github.com/atom/atom/tree/master/packages/one-dark-syntax) · `one-dark` (blue) |
-| --- | --- | --- |
-| ![Nord palette](screenshots/palettes/nord.png) | ![Dracula palette](screenshots/palettes/dracula.png) | ![One Dark palette](screenshots/palettes/one-dark.png) |
+Missing your favourite palette? Request one (or upvote an existing request) in the [Theme & palette requests](https://github.com/hcbille/parley/issues/13) thread.
 
 ### Accents & your own colours
 
@@ -230,7 +230,7 @@ Everything lives in [`theme/`](theme):
 | File | Purpose |
 | --- | --- |
 | [`theme/theme.css`](theme/theme.css) | Token table (Part 1) + lettered, commented feature sections you can tweak or remove |
-| [`theme/palettes.json`](theme/palettes.json) | All 13 palettes and `--auto` pair links — add your own and pass `--palette <id>` |
+| [`theme/palettes.json`](theme/palettes.json) | All 16 palettes and `--auto` pair links — add your own and pass `--palette <id>` |
 | [`theme/colours.json`](theme/colours.json) | App-wide T3 Code colour roles written with `mix(...)` and `contrast(...)` expressions |
 | [`theme/textures/`](theme/textures) | One `.css` file per texture theme; adjust `STRENGTH` in [`make-textures.py`](theme/textures/make-textures.py) or drop in extra `.css` files |
 

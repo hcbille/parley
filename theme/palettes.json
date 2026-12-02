@@ -28,6 +28,7 @@
     "name": "Nord",
     "appearance": "dark",
     "accent": "cyan",
+    "pair": "nord-light",
     "background": "#2e3440", "surface": "#3b4252", "subtle": "#4c566a", "muted": "#616e88",
     "text": "#d8dee9", "strong": "#e5e9f0", "bright": "#eceff4",
     "yellow": "#ebcb8b", "orange": "#d08770", "red": "#bf616a", "magenta": "#b48ead",
@@ -35,15 +36,40 @@
     "shadow": "rgb(0 0 0 / 0.3)"
   },
 
+  "nord-light": {
+    "name": "Nord Light",
+    "appearance": "light",
+    "accent": "cyan",
+    "pair": "nord",
+    "background": "#eceff4", "surface": "#e5e9f0", "subtle": "#9aa5b8", "muted": "#616e88",
+    "text": "#3b4252", "strong": "#2e3440", "bright": "#1f242d",
+    "yellow": "#a67c2e", "orange": "#b35b3d", "red": "#b4434e", "magenta": "#8f5e88",
+    "violet": "#8f5e88", "blue": "#5e81ac", "cyan": "#3b8096", "green": "#62844c",
+    "sidebar": "#d8dee9"
+  },
+
   "dracula": {
     "name": "Dracula",
     "appearance": "dark",
     "accent": "violet",
+    "pair": "dracula-alucard",
     "background": "#282a36", "surface": "#343746", "subtle": "#6272a4", "muted": "mix(subtle 70%, #f8f8f2)",
     "text": "#f8f8f2", "strong": "#f8f8f2", "bright": "#ffffff",
     "yellow": "#f1fa8c", "orange": "#ffb86c", "red": "#ff5555", "magenta": "#ff79c6",
     "violet": "#bd93f9", "blue": "#8be9fd", "cyan": "#8be9fd", "green": "#50fa7b",
     "sidebar": "#21222c"
+  },
+
+  "dracula-alucard": {
+    "name": "Dracula Alucard",
+    "appearance": "light",
+    "accent": "violet",
+    "pair": "dracula",
+    "background": "#fffbeb", "surface": "#efebd8", "subtle": "#9e9880", "muted": "#6c664b",
+    "text": "#2c2b31", "strong": "#1f1f1f", "bright": "#141414",
+    "yellow": "#846e15", "orange": "#a34d14", "red": "#cb3a2a", "magenta": "#a3144d",
+    "violet": "#644ac9", "blue": "#036a96", "cyan": "#036a96", "green": "#14710a",
+    "sidebar": "#f5f0dc"
   },
 
   "gruvbox-dark": {
@@ -74,11 +100,24 @@
     "name": "One Dark",
     "appearance": "dark",
     "accent": "blue",
+    "pair": "one-light",
     "background": "#282c34", "surface": "#3b4048", "subtle": "#5c6370", "muted": "#7f848e",
     "text": "#abb2bf", "strong": "#d7dae0", "bright": "#ffffff",
     "yellow": "#e5c07b", "orange": "#d19a66", "red": "#e06c75", "magenta": "#c678dd",
     "violet": "#c678dd", "blue": "#61afef", "cyan": "#56b6c2", "green": "#98c379",
     "sidebar": "#21252b"
+  },
+
+  "one-light": {
+    "name": "One Light",
+    "appearance": "light",
+    "accent": "blue",
+    "pair": "one-dark",
+    "background": "#fafafa", "surface": "#eaeaea", "subtle": "#a0a1a7", "muted": "#696c77",
+    "text": "#383a42", "strong": "#23252b", "bright": "#181a1f",
+    "yellow": "#c18401", "orange": "#986801", "red": "#e45649", "magenta": "#a626a4",
+    "violet": "#a626a4", "blue": "#4078f2", "cyan": "#0184bc", "green": "#50a14f",
+    "sidebar": "#f0f0f1"
   },
 
   "tokyo-night": {
