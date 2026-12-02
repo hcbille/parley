@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>Calm chat themes for <a href="https://github.com/pingdotgg/t3code">T3 Code</a>.</strong><br />
-  Two chat styles · 16 palettes (8 auto light/dark pairs) · 4 textures + custom wallpapers · Python stdlib only.
+  Two chat styles · 22 palettes (11 auto light/dark pairs) · 4 textures + custom wallpapers · Python stdlib only.
 </p>
 
 <p align="center">
@@ -80,7 +80,7 @@ Toggle the panel off and the thread returns to pure conversation. Nothing is rem
 
 ## Palettes
 
-Sixteen curated palettes (8 light/dark pairs) with automatic WCAG AA bubble contrast. Every palette supports `--auto` to switch smoothly between light and dark with your system appearance:
+Twenty-two curated palettes (11 light/dark pairs) with automatic WCAG AA bubble contrast. Every palette supports `--auto` to switch smoothly between light and dark with your system appearance:
 
 ```sh
 python3 install.py --palette nord --auto
@@ -95,6 +95,10 @@ python3 install.py --palette nord --auto
 | ![One Light and Dark split](screenshots/palettes/one-pair.png) | ![Tokyo Night Day and Night split](screenshots/palettes/tokyo-night-pair.png) |
 | **[Catppuccin](https://catppuccin.com)** · `catppuccin-mocha` / `catppuccin-latte` (violet) | **[Rosé Pine](https://rosepinetheme.com)** · `rose-pine` / `rose-pine-dawn` (violet) |
 | ![Catppuccin Latte and Mocha split](screenshots/palettes/catppuccin-pair.png) | ![Rosé Pine Dawn and Rosé Pine split](screenshots/palettes/rose-pine-pair.png) |
+
+| **[Trans](https://github.com/jessthespacer/lgbtq-ohmyposh-themes)** · `trans-dark` / `trans-light` (magenta; try `--accent blue`) | **Palestine** · `palestine-dark` / `palestine-light` (green; try `--accent red`) | **Irish** · `irish-dark` / `irish-light` (orange; try `--accent green`) |
+| --- | --- | --- |
+| ![Trans Light and Dark split](screenshots/palettes/trans-pair.png) | ![Palestine Light and Dark split](screenshots/palettes/palestine-pair.png) | ![Irish Light and Dark split](screenshots/palettes/irish-pair.png) |
 
 Missing your favourite palette? Request one (or upvote an existing request) in the [Theme & palette requests](https://github.com/hcbille/parley/issues/13) thread.
 
@@ -230,7 +234,7 @@ Everything lives in [`theme/`](theme):
 | File | Purpose |
 | --- | --- |
 | [`theme/theme.css`](theme/theme.css) | Token table (Part 1) + lettered, commented feature sections you can tweak or remove |
-| [`theme/palettes.json`](theme/palettes.json) | All 16 palettes and `--auto` pair links — add your own and pass `--palette <id>` |
+| [`theme/palettes.json`](theme/palettes.json) | All 22 palettes and `--auto` pair links — add your own and pass `--palette <id>` |
 | [`theme/colours.json`](theme/colours.json) | App-wide T3 Code colour roles written with `mix(...)` and `contrast(...)` expressions |
 | [`theme/textures/`](theme/textures) | One `.css` file per texture theme; adjust `STRENGTH` in [`make-textures.py`](theme/textures/make-textures.py) or drop in extra `.css` files |
 
@@ -260,9 +264,15 @@ Backs up replaced or removed themes to `~/.t3/userdata/theme-backups/` (keeping 
 
 </details>
 
+## Values
+
+Parley is built and maintained by a leftist trans woman. Software isn't neutral, and neither am I: I stand for trans liberation, a free Palestine, anti-colonial solidarity, and a world where technology serves people rather than profit or oppression. If that bothers you, you're free to fork it or use something else.
+
 ## Notes & License
 
 - Unofficial community theme, not affiliated with T3 Code or the colour schemes' authors. Each palette uses its authors' published colours (linked above).
 - Tested on macOS with T3 Code (Nightly) 0.1.14; `install.py` auto-detects default data and app paths on macOS, Windows, and Linux (`--userdata` and `--app` override both).
 - T3 Code caps custom CSS at 100,000 characters. `install.py` strips comments and indentation automatically (the largest `--auto` Topographic theme is ~82,000 chars) and refuses to write if a theme exceeds the cap.
 - Licensed under [MIT](LICENSE).
+
+Made in 2026 by HC Bille 🏳️‍⚧️

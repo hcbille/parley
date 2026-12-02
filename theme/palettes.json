@@ -190,5 +190,77 @@
     "yellow": "#ea9d34", "orange": "#d7827e", "red": "#b4637a", "magenta": "#b4637a",
     "violet": "#907aa9", "blue": "#286983", "cyan": "#56949f", "green": "#56949f",
     "sidebar": "#f4ede8"
+  },
+
+  "trans-dark": {
+    "name": "Trans Dark",
+    "appearance": "dark",
+    "accent": "magenta",
+    "pair": "trans-light",
+    "background": "#212121", "surface": "#303030", "subtle": "#686868", "muted": "#9a9a9a",
+    "text": "#e4e4e4", "strong": "#f5f5f5", "bright": "#ffffff",
+    "yellow": "#f5e0a3", "orange": "#ff9248", "red": "#f26d50", "magenta": "#f5a9b8",
+    "violet": "#c4a7f5", "blue": "#5bc3fa", "cyan": "#89d1dc", "green": "#8ce0b8",
+    "sidebar": "#181818"
+  },
+
+  "trans-light": {
+    "name": "Trans Light",
+    "appearance": "light",
+    "accent": "magenta",
+    "pair": "trans-dark",
+    "background": "#ffffff", "surface": "#e6f5fe", "subtle": "#849ab0", "muted": "#526578",
+    "text": "#2c3440", "strong": "#181c22", "bright": "#000000",
+    "yellow": "#9e7418", "orange": "#d1621d", "red": "#cf462b", "magenta": "#d45c7a",
+    "violet": "#7c5cc4", "blue": "#168fd1", "cyan": "#258796", "green": "#2b8a68",
+    "sidebar": "#d6eefc", "shadow": "rgb(24 28 34 / 0.10)"
+  },
+
+  "palestine-dark": {
+    "name": "Palestine Dark",
+    "appearance": "dark",
+    "accent": "green",
+    "pair": "palestine-light",
+    "background": "#141414", "surface": "#222222", "subtle": "#5c5c5c", "muted": "#8e8e8e",
+    "text": "#e0e0e0", "strong": "#f5f5f5", "bright": "#ffffff",
+    "yellow": "#dfc06a", "orange": "#e0844f", "red": "#e0283c", "magenta": "#d96682",
+    "violet": "#a98ad6", "blue": "#5c9ed6", "cyan": "#4db39e", "green": "#00994d",
+    "sidebar": "#0b0b0b"
+  },
+
+  "palestine-light": {
+    "name": "Palestine Light",
+    "appearance": "light",
+    "accent": "green",
+    "pair": "palestine-dark",
+    "background": "#fcfcfc", "surface": "#efefef", "subtle": "#8c8c8c", "muted": "#595959",
+    "text": "#222222", "strong": "#0e0e0e", "bright": "#000000",
+    "yellow": "#967318", "orange": "#b8521c", "red": "#ce1126", "magenta": "#a83658",
+    "violet": "#6e4fa3", "blue": "#24669c", "cyan": "#1c7a6b", "green": "#007a3d",
+    "sidebar": "#e5e5e5", "shadow": "rgb(0 0 0 / 0.11)"
+  },
+
+  "irish-dark": {
+    "name": "Irish Dark",
+    "appearance": "dark",
+    "accent": "orange",
+    "pair": "irish-light",
+    "background": "#11221b", "surface": "#1b3329", "subtle": "#4d6b5e", "muted": "#7e9e90",
+    "text": "#dcebe3", "strong": "#f2faf6", "bright": "#ffffff",
+    "yellow": "#f0cc69", "orange": "#ff883e", "red": "#e86464", "magenta": "#d682a8",
+    "violet": "#a88cd6", "blue": "#64a8d6", "cyan": "#4dc2b0", "green": "#20b070",
+    "sidebar": "#0b1813"
+  },
+
+  "irish-light": {
+    "name": "Irish Light",
+    "appearance": "light",
+    "accent": "orange",
+    "pair": "irish-dark",
+    "background": "#ffffff", "surface": "#e6f4ec", "subtle": "#7a9687", "muted": "#4a6657",
+    "text": "#1f3027", "strong": "#101f17", "bright": "#000000",
+    "yellow": "#997414", "orange": "#d9641c", "red": "#c43838", "magenta": "#9e436d",
+    "violet": "#6d52a3", "blue": "#256d9c", "cyan": "#187d6e", "green": "#169b62",
+    "sidebar": "#d6ecdf", "shadow": "rgb(16 31 23 / 0.10)"
   }
 }
