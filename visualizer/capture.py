@@ -11,6 +11,7 @@ import argparse
 import asyncio
 import base64
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any, Optional
@@ -24,6 +25,7 @@ from visualizer.cdp import CDPBrowser, find_chrome  # noqa: E402
 from visualizer.server import ThemeState, VisualizerServer, resolve_client_assets  # noqa: E402
 
 SHOTS_DIR = REPO_ROOT / "screenshots"
+ASSETS_DIR = REPO_ROOT / "assets"
 
 AUTO_PAIRS: list[tuple[str, str, str]] = [
     ("solarized-pair", "solarized-light", "solarized-dark"),
@@ -190,17 +192,274 @@ async def compose_split_pair(
     out_path.write_bytes(base64.b64decode(b64_out))
 
 
+async def render_social_preview(br: CDPBrowser, out_path: Path) -> None:
+    """Render Parley's 1280x640 GitHub social preview from repo SVGs, texture, and Solarized pair shot."""
+    icon_svg = (ASSETS_DIR / "icon.svg").read_text(encoding="utf-8")
+    topo_css = (REPO_ROOT / "theme" / "textures" / "topographic.css").read_text(encoding="utf-8")
+    m = re.search(r'url\("([^"]+)"\)', topo_css)
+    if not m:
+        raise RuntimeError("Could not find topographic texture data URL in theme/textures/topographic.css")
+    topo_url = m.group(1).replace("TEXTUREHEX", "93a1a1")
+
+    shot_path = SHOTS_DIR / "palettes" / "solarized-pair.png"
+    if not shot_path.is_file():
+        raise RuntimeError(f"Missing {shot_path}; run with --only palettes,assets first.")
+    shot_b64 = base64.b64encode(shot_path.read_bytes()).decode("ascii")
+
+    html = f"""<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  html, body {{
+    width: 1280px;
+    height: 640px;
+    overflow: hidden;
+    background: #002b36;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }}
+  .card {{
+    position: relative;
+    width: 1280px;
+    height: 640px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 54px 0 64px;
+    background-color: #002b36;
+    background-image:
+      radial-gradient(ellipse 85% 90% at 18% 22%, rgba(42, 161, 152, 0.10), transparent 60%),
+      radial-gradient(ellipse 70% 80% at 88% 82%, rgba(0, 18, 24, 0.55), transparent 65%),
+      url("{topo_url}");
+    background-size: 100% 100%, 100% 100%, 1280px 800px;
+    background-position: center, center, center;
+  }}
+  .left {{
+    width: 432px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    z-index: 2;
+  }}
+  .brand {{
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }}
+  .brand-icon {{
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+  }}
+  .brand-icon svg {{
+    width: 76px;
+    height: 76px;
+    display: block;
+  }}
+  .brand-text {{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }}
+  .brand-title {{
+    font-size: 46px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    color: #fdf6e3;
+  }}
+  .brand-sub {{
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: #2aa198;
+    padding-left: 2px;
+  }}
+  .tagline {{
+    font-size: 30px;
+    line-height: 1.32;
+    color: #93a1a1;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+  }}
+  .tagline strong {{
+    color: #fdf6e3;
+    font-weight: 650;
+  }}
+  .pills {{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }}
+  .pill {{
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: #c2cece;
+    background: rgba(7, 54, 66, 0.76);
+    border: 1px solid rgba(147, 161, 161, 0.22);
+    letter-spacing: 0.005em;
+  }}
+  .dots {{
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-top: 4px;
+  }}
+  .dot {{
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+  }}
+  .window {{
+    width: 672px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #073642;
+    border: 1px solid rgba(147, 161, 161, 0.22);
+    box-shadow:
+      0 28px 68px rgba(0, 0, 0, 0.54),
+      0 6px 18px rgba(0, 0, 0, 0.30);
+    z-index: 2;
+    flex-shrink: 0;
+  }}
+  .titlebar {{
+    height: 32px;
+    background: #072d37;
+    border-bottom: 1px solid rgba(147, 161, 161, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 0 14px;
+  }}
+  .lights {{
+    position: absolute;
+    left: 14px;
+    display: flex;
+    gap: 7px;
+  }}
+  .light {{
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }}
+  .win-title {{
+    font-size: 12px;
+    font-weight: 500;
+    color: #93a1a1;
+    letter-spacing: 0.01em;
+  }}
+  .shot {{
+    display: block;
+    width: 672px;
+    height: 420px;
+    object-fit: cover;
+  }}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="left">
+      <div class="brand">
+        <div class="brand-icon">{icon_svg}</div>
+        <div class="brand-text">
+          <div class="brand-title">PARLEY</div>
+          <div class="brand-sub">T3 CODE THEMES</div>
+        </div>
+      </div>
+      <div class="tagline">
+        <strong>Calm chat themes</strong><br />for T3 Code.
+      </div>
+      <div class="pills">
+        <div class="pill">More than 10 Palettes</div>
+        <div class="pill">Auto Light &amp; Dark</div>
+        <div class="pill">Textures &amp; Wallpapers</div>
+        <div class="pill">Zero Dependencies</div>
+      </div>
+      <div class="dots">
+        <span class="dot" style="background:#2aa198"></span>
+        <span class="dot" style="background:#88c0d0"></span>
+        <span class="dot" style="background:#61afef"></span>
+        <span class="dot" style="background:#7aa2f7"></span>
+        <span class="dot" style="background:#bd93f9"></span>
+        <span class="dot" style="background:#cba6f7"></span>
+        <span class="dot" style="background:#ebbcba"></span>
+        <span class="dot" style="background:#fe8019"></span>
+      </div>
+    </div>
+    <div class="window">
+      <div class="titlebar">
+        <div class="lights">
+          <span class="light" style="background:#ff5f56"></span>
+          <span class="light" style="background:#ffbd2e"></span>
+          <span class="light" style="background:#27c93f"></span>
+        </div>
+        <div class="win-title">T3 Code — Parley · Solarized Auto</div>
+      </div>
+      <img class="shot" src="data:image/png;base64,{shot_b64}" alt="Parley Solarized Auto" />
+    </div>
+  </div>
+</body>
+</html>"""
+    data_url = "data:text/html;base64," + base64.b64encode(html.encode("utf-8")).decode("ascii")
+    await br.set_viewport(1280, 640, 1.0)
+    await br.navigate(data_url)
+    await br.wait_for("document.querySelector('img').complete", timeout=5.0)
+    await asyncio.sleep(0.25)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    await br.screenshot(out_path)
+
+
+async def render_icon_512(br: CDPBrowser, out_path: Path) -> None:
+    """Rasterize assets/icon.svg to a transparent 512x512 PNG."""
+    svg_b64 = base64.b64encode((ASSETS_DIR / "icon.svg").read_bytes()).decode("ascii")
+    html = f"""<!doctype html><html><body style="margin:0;overflow:hidden;background:transparent">
+    <canvas id="c" width="512" height="512"></canvas>
+    <script>
+    window.__done = new Promise((resolve, reject) => {{
+      const img = new Image();
+      img.onload = () => {{
+        const c = document.getElementById("c");
+        const ctx = c.getContext("2d");
+        ctx.clearRect(0, 0, 512, 512);
+        ctx.drawImage(img, 0, 0, 512, 512);
+        resolve(c.toDataURL("image/png").split(",")[1]);
+      }};
+      img.onerror = reject;
+      img.src = "data:image/svg+xml;base64,{svg_b64}";
+    }});
+    </script></body></html>"""
+    data_url = "data:text/html;base64," + base64.b64encode(html.encode("utf-8")).decode("ascii")
+    await br.navigate(data_url)
+    await br.wait_for("window.__done !== undefined", timeout=5.0)
+    b64_out = await br.eval_js("window.__done", await_promise=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(base64.b64decode(b64_out))
+
+
 async def capture_all(args: argparse.Namespace) -> None:
     groups = set(args.only.split(",")) if args.only else {
-        "hero", "styles", "work-log", "custom", "palettes", "backgrounds"
+        "hero", "styles", "work-log", "custom", "palettes", "backgrounds", "assets"
     }
-    assets, version = resolve_client_assets(args.app, args.client_dir)
-    state = ThemeState(palette="solarized-dark", texture="topographic")
-    srv = VisualizerServer(assets, state, app_version=version, verbose=False)
-    host, port = await srv.start("127.0.0.1", 0)
-    base_url = f"http://{host}:{port}/{fixtures.ENV_ID}"
+    needs_app = bool(groups - {"assets"})
+    srv = None
+    state = None
+    base_url = ""
     chrome = find_chrome(args.chrome)
-    print(f"Capturing screenshots with T3 Code {version} via {chrome.name}...")
+    if needs_app:
+        assets, version = resolve_client_assets(args.app, args.client_dir)
+        state = ThemeState(palette="solarized-dark", texture="topographic")
+        srv = VisualizerServer(assets, state, app_version=version, verbose=False)
+        host, port = await srv.start("127.0.0.1", 0)
+        base_url = f"http://{host}:{port}/{fixtures.ENV_ID}"
+        print(f"Capturing screenshots with T3 Code {version} via {chrome.name}...")
+    else:
+        print(f"Rendering repo assets via {chrome.name}...")
 
     try:
         async with CDPBrowser(chrome, width=1280, height=800, scale=1.5) as br:
@@ -330,14 +589,23 @@ async def capture_all(args: argparse.Namespace) -> None:
                 await br.screenshot(SHOTS_DIR / "backgrounds" / "wallpaper.png")
                 print("  ✓ screenshots/backgrounds/wallpaper.png")
 
+            # 7. Repo PNG assets (1280x640 GitHub social preview + 512x512 icon)
+            if "assets" in groups:
+                await render_social_preview(br, ASSETS_DIR / "social-preview.png")
+                print("  ✓ assets/social-preview.png")
+                await render_icon_512(br, ASSETS_DIR / "icon-512.png")
+                print("  ✓ assets/icon-512.png")
+                await br.set_viewport(1280, 800, 1.5)
+
     finally:
-        await srv.stop()
+        if srv is not None:
+            await srv.stop()
     print("Done.")
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Capture Parley README screenshots.")
-    ap.add_argument("--only", help="Comma-separated groups: hero,styles,work-log,custom,palettes,backgrounds")
+    ap = argparse.ArgumentParser(description="Capture Parley README screenshots and repo PNG assets.")
+    ap.add_argument("--only", help="Comma-separated groups: hero,styles,work-log,custom,palettes,backgrounds,assets")
     ap.add_argument("--app", help="Path to T3 Code.app or app.asar")
     ap.add_argument("--client-dir", help="Path to a built T3 Code web client directory")
     ap.add_argument("--chrome", help="Path to Chrome/Chromium executable")
