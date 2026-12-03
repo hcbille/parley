@@ -39,6 +39,8 @@ cd parley
 python3 install.py
 ```
 
+No git? Download the **Source code (zip)** from the [latest release](https://github.com/hcbille/parley/releases/latest), unzip it, and run `python3 install.py` inside the folder.
+
 The interactive installer reads your local T3 Code projects (read-only), lets you pick which ones get the Messenger look, choose a palette and accent, and installs all four background variants together under `"Parley · …"` in T3 Code's settings.
 
 Or pass flags directly:
