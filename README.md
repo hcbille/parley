@@ -70,6 +70,10 @@ In a Messenger project, the chat shows only the conversation: your messages, the
 
 Toggle the **thread details panel** (top-right button or its shortcut) whenever you want to inspect what happened. Everything appears in order right between the bubbles — quiet step cards, dashed thought bubbles, `"Worked for …"` pills, and a `work log` tag in the header:
 
+![Toggling Thread Details in a Messenger project: the work log appears between the bubbles, expands into tool steps, and hides again](screenshots/work-log-toggle.gif)
+
+Side by side:
+
 | While you chat | Thread Details toggled open |
 | --- | --- |
 | ![Clean Messenger conversation](screenshots/hero-dark.png) | ![Messenger work log revealed with tool steps and thoughts](screenshots/work-log-open.png) |
@@ -201,6 +205,8 @@ Use the **Parley** control pill in the bottom-right corner to switch palettes, a
 ```sh
 python3 visualizer/capture.py
 ```
+
+The animated work-log GIF (`--only gif`) also needs [ffmpeg](https://ffmpeg.org) on your `PATH`; every other group is stdlib only.
 
 ---
 

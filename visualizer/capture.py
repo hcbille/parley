@@ -12,7 +12,10 @@ import asyncio
 import base64
 import json
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any, Optional
 
@@ -445,9 +448,158 @@ async def render_icon_512(br: CDPBrowser, out_path: Path) -> None:
     out_path.write_bytes(base64.b64decode(b64_out))
 
 
+GIF_CURSOR_JS = """(() => {
+    let c = document.getElementById("parley-demo-cursor");
+    if (!c) {
+        c = document.createElement("div");
+        c.id = "parley-demo-cursor";
+        c.style.cssText = "position:fixed;left:0;top:0;width:22px;height:28px;z-index:2147483647;pointer-events:none;";
+        c.innerHTML = '<svg width="22" height="28" viewBox="0 0 22 28"><path d="M2 2 L2 22 L7.5 17 L11 25.5 L14.5 24 L11 15.8 L18.5 15.8 Z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+        const ring = document.createElement("div");
+        ring.id = "parley-demo-ring";
+        ring.style.cssText = "position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid rgba(255,255,255,.85);z-index:2147483646;pointer-events:none;opacity:0;";
+        document.body.append(ring, c);
+    }
+})()"""
+
+
+async def _gif_target(br: CDPBrowser, selector: str) -> tuple[float, float]:
+    rect = await br.eval_js(
+        f"""(() => {{
+            const el = document.querySelector({json.dumps(selector)});
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return [r.left + r.width / 2, r.top + r.height / 2];
+        }})()"""
+    )
+    if not rect:
+        raise RuntimeError(f"GIF target not found: {selector}")
+    return float(rect[0]), float(rect[1])
+
+
+async def _gif_place(br: CDPBrowser, x: float, y: float, ring: float = 0.0) -> None:
+    await br.eval_js(
+        f"""(() => {{
+            const c = document.getElementById("parley-demo-cursor");
+            c.style.transform = "translate({x - 2:.1f}px, {y - 2:.1f}px)";
+            const r = document.getElementById("parley-demo-ring");
+            r.style.left = "{x:.1f}px"; r.style.top = "{y:.1f}px";
+            r.style.opacity = "{ring:.2f}";
+            r.style.transform = "scale({0.6 + (1 - ring) * 0.8:.2f})";
+        }})()"""
+    )
+
+
+async def record_work_log_gif(
+    br: CDPBrowser,
+    base_url: str,
+    state: ThemeState,
+    out_path: Path,
+    *,
+    fps: int = 15,
+    width: int = 960,
+) -> None:
+    """Record Messenger chat -> Thread Details on (work log shown) -> off, as a looping GIF.
+
+    Frames come from CDP screenshots; ffmpeg (not Python stdlib) assembles the GIF.
+    """
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        raise RuntimeError("The gif group needs ffmpeg on PATH (macOS: `brew install ffmpeg`).")
+
+    await load_view(
+        br, base_url, state, fixtures.THREAD_JUNIPER_MAIN,
+        {"palette": "solarized-dark", "accent": None, "custom_colours": {}, "texture": "topographic", "auto": False, "projects": ["Juniper"]},
+        details_open=False,
+    )
+    await br.eval_js(GIF_CURSOR_JS)
+    toggle_sel = '[data-chat-header] button[aria-label="Toggle thread details panel"]'
+    fold_sel = '[data-timeline-row-kind="turn-fold"] button'
+
+    with tempfile.TemporaryDirectory(prefix="parley-gif-") as tmp:
+        frames: list[Path] = []
+
+        async def snap(hold: float = 1.0 / fps) -> None:
+            n = max(1, round(hold * fps))
+            png = await br.screenshot_bytes()
+            for _ in range(n):
+                f = Path(tmp) / f"f{len(frames):05d}.png"
+                f.write_bytes(png)
+                frames.append(f)
+
+        pos = [880.0, 560.0]
+
+        async def move_to(x: float, y: float, secs: float = 0.6) -> None:
+            steps = max(2, round(secs * fps))
+            sx, sy = pos
+            for i in range(1, steps + 1):
+                t = i / steps
+                e = t * t * (3 - 2 * t)
+                await _gif_place(br, sx + (x - sx) * e, sy + (y - sy) * e)
+                await snap()
+            pos[:] = [x, y]
+
+        async def click(selector: str, settle: float = 0.35) -> None:
+            for ring in (1.0, 0.6):
+                await _gif_place(br, pos[0], pos[1], ring)
+                await snap()
+            await br.eval_js(f"document.querySelector({json.dumps(selector)}).click()")
+            await asyncio.sleep(settle)
+            await _gif_place(br, pos[0], pos[1], 0.3)
+            await snap()
+            await _gif_place(br, pos[0], pos[1], 0.0)
+
+        await _gif_place(br, *pos)
+        await snap(1.6)
+
+        # Open Thread Details: the work log appears between the bubbles.
+        await move_to(*(await _gif_target(br, toggle_sel)), secs=0.8)
+        await click(toggle_sel)
+        await snap(1.4)
+
+        # Expand the "Worked for …" fold to show the tool steps.
+        await move_to(*(await _gif_target(br, fold_sel)), secs=0.7)
+        await click(fold_sel)
+        await snap(0.8)
+
+        # Open the step summary card: thoughts, searches, edits and commands.
+        steps_sel = '[data-timeline-row-kind="work-toggle"] button[aria-expanded="false"]'
+        await move_to(*(await _gif_target(br, steps_sel)), secs=0.5)
+        await click(steps_sel, settle=0.1)
+        await br.eval_js(
+            """(() => {
+                for (const b of document.querySelectorAll('[data-timeline-row-kind="thinking"] button[aria-expanded="false"]')) b.click();
+            })()"""
+        )
+        await asyncio.sleep(0.3)
+        await snap(3.2)
+
+        # Close Thread Details: back to pure conversation.
+        await move_to(*(await _gif_target(br, toggle_sel)), secs=0.7)
+        await click(toggle_sel)
+        await move_to(880.0, 560.0, secs=0.6)
+        await snap(1.0)
+
+        palette = Path(tmp) / "palette.png"
+        pattern = str(Path(tmp) / "f%05d.png")
+        scale = f"fps={fps},scale={width}:-1:flags=lanczos"
+        subprocess.run(
+            [ffmpeg, "-v", "error", "-y", "-framerate", str(fps), "-i", pattern,
+             "-vf", f"{scale},palettegen=stats_mode=diff", str(palette)],
+            check=True,
+        )
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            [ffmpeg, "-v", "error", "-y", "-framerate", str(fps), "-i", pattern, "-i", str(palette),
+             "-lavfi", f"{scale}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle",
+             "-loop", "0", str(out_path)],
+            check=True,
+        )
+
+
 async def capture_all(args: argparse.Namespace) -> None:
     groups = set(args.only.split(",")) if args.only else {
-        "hero", "styles", "work-log", "custom", "palettes", "backgrounds", "assets"
+        "hero", "styles", "work-log", "gif", "custom", "palettes", "backgrounds", "assets"
     }
     needs_app = bool(groups - {"assets"})
     srv = None
@@ -513,6 +665,11 @@ async def capture_all(args: argparse.Namespace) -> None:
                 await expand_work_log(br, expand_inner=True)
                 await br.screenshot(SHOTS_DIR / "work-log-open.png")
                 print("  ✓ screenshots/work-log-open.png")
+
+            # 3b. Animated work-log toggle (needs ffmpeg)
+            if "gif" in groups:
+                await record_work_log_gif(br, base_url, state, SHOTS_DIR / "work-log-toggle.gif")
+                print("  ✓ screenshots/work-log-toggle.gif")
 
             # 4. Custom hex accent + overridden canvas/surface
             if "custom" in groups:
@@ -608,7 +765,7 @@ async def capture_all(args: argparse.Namespace) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Capture Parley README screenshots and repo PNG assets.")
-    ap.add_argument("--only", help="Comma-separated groups: hero,styles,work-log,custom,palettes,backgrounds,assets")
+    ap.add_argument("--only", help="Comma-separated groups: hero,styles,work-log,gif,custom,palettes,backgrounds,assets")
     ap.add_argument("--app", help="Path to T3 Code.app or app.asar")
     ap.add_argument("--client-dir", help="Path to a built T3 Code web client directory")
     ap.add_argument("--chrome", help="Path to Chrome/Chromium executable")
