@@ -30,4 +30,4 @@ Requires Chrome, Chromium, Brave, or Edge (driven via Chrome DevTools Protocol w
 python3 visualizer/capture.py
 ```
 
-Pass `--only hero,work-log` to recapture a subset, or `--chrome /path/to/chrome` for a custom browser path. Groups: `hero`, `styles`, `work-log`, `gif`, `custom`, `palettes`, `backgrounds`, `assets`. The `gif` group records `screenshots/work-log-toggle.gif` and needs `ffmpeg` on your `PATH`.
+Pass `--only hero,work-log` to recapture a subset, or `--chrome /path/to/chrome` for a custom browser path. Groups: `hero`, `styles`, `work-log`, `gif`, `hover-gif`, `sidebar-gif`, `custom`, `palettes`, `backgrounds`, `assets`. The three GIF groups record `screenshots/work-log-toggle.gif`, `screenshots/hover-actions.gif` and `screenshots/sidebar-on-hover.gif`, and need `ffmpeg` on your `PATH`. They move the real pointer over CDP, so CSS `:hover` effects show up in the recording.

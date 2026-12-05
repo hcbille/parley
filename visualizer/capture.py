@@ -463,6 +463,10 @@ GIF_CURSOR_JS = """(() => {
 })()"""
 
 
+# Empty space below the last bubble: the pointer rests here without hovering any row.
+GIF_REST: tuple[float, float] = (1000.0, 660.0)
+
+
 async def _gif_target(br: CDPBrowser, selector: str) -> tuple[float, float]:
     rect = await br.eval_js(
         f"""(() => {{
@@ -477,108 +481,93 @@ async def _gif_target(br: CDPBrowser, selector: str) -> tuple[float, float]:
     return float(rect[0]), float(rect[1])
 
 
-async def _gif_place(br: CDPBrowser, x: float, y: float, ring: float = 0.0) -> None:
-    await br.eval_js(
-        f"""(() => {{
-            const c = document.getElementById("parley-demo-cursor");
-            c.style.transform = "translate({x - 2:.1f}px, {y - 2:.1f}px)";
-            const r = document.getElementById("parley-demo-ring");
-            r.style.left = "{x:.1f}px"; r.style.top = "{y:.1f}px";
-            r.style.opacity = "{ring:.2f}";
-            r.style.transform = "scale({0.6 + (1 - ring) * 0.8:.2f})";
-        }})()"""
-    )
-
-
-async def record_work_log_gif(
-    br: CDPBrowser,
-    base_url: str,
-    state: ThemeState,
-    out_path: Path,
-    *,
-    fps: int = 15,
-    width: int = 960,
-) -> None:
-    """Record Messenger chat -> Thread Details on (work log shown) -> off, as a looping GIF.
+class GifRecorder:
+    """Moves a drawn cursor (and the real pointer, so CSS :hover fires) and collects frames.
 
     Frames come from CDP screenshots; ffmpeg (not Python stdlib) assembles the GIF.
     """
+
+    def __init__(self, br: CDPBrowser, frames_dir: Path, fps: int, start: tuple[float, float]):
+        self.br = br
+        self.frames_dir = frames_dir
+        self.fps = fps
+        self.pos = list(start)
+        self.count = 0
+
+    async def snap(self, hold: Optional[float] = None) -> None:
+        n = max(1, round((hold or 1.0 / self.fps) * self.fps))
+        png = await self.br.screenshot_bytes()
+        for _ in range(n):
+            (self.frames_dir / f"f{self.count:05d}.png").write_bytes(png)
+            self.count += 1
+
+    async def place(self, x: float, y: float, ring: float = 0.0) -> None:
+        await self.br.eval_js(
+            f"""(() => {{
+                const c = document.getElementById("parley-demo-cursor");
+                c.style.transform = "translate({x - 2:.1f}px, {y - 2:.1f}px)";
+                const r = document.getElementById("parley-demo-ring");
+                r.style.left = "{x:.1f}px"; r.style.top = "{y:.1f}px";
+                r.style.opacity = "{ring:.2f}";
+                r.style.transform = "scale({0.6 + (1 - ring) * 0.8:.2f})";
+            }})()"""
+        )
+        await self.br.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y})
+
+    async def move_to(self, x: float, y: float, secs: float = 0.6) -> None:
+        steps = max(2, round(secs * self.fps))
+        sx, sy = self.pos
+        for i in range(1, steps + 1):
+            t = i / steps
+            e = t * t * (3 - 2 * t)
+            await self.place(sx + (x - sx) * e, sy + (y - sy) * e)
+            await self.snap()
+        self.pos = [x, y]
+
+    async def move_to_el(self, selector: str, secs: float = 0.6) -> None:
+        await self.move_to(*(await _gif_target(self.br, selector)), secs=secs)
+
+    async def click(self, selector: str, settle: float = 0.35) -> None:
+        x, y = self.pos
+        for ring in (1.0, 0.6):
+            await self.place(x, y, ring)
+            await self.snap()
+        await self.br.eval_js(f"document.querySelector({json.dumps(selector)}).click()")
+        await asyncio.sleep(settle)
+        await self.place(x, y, 0.3)
+        await self.snap()
+        await self.place(x, y, 0.0)
+
+    async def watch(self, secs: float) -> None:
+        """Capture frames in real time while a CSS transition plays."""
+        loop = asyncio.get_running_loop()
+        end = loop.time() + secs
+        while loop.time() < end:
+            t0 = loop.time()
+            await self.snap()
+            await asyncio.sleep(max(0.0, 1.0 / self.fps - (loop.time() - t0)))
+
+
+async def record_gif(
+    br: CDPBrowser,
+    out_path: Path,
+    script: Any,
+    *,
+    fps: int = 15,
+    width: int = 960,
+    start: tuple[float, float] = GIF_REST,
+) -> None:
+    """Run `script(recorder)` on the loaded page and encode its frames as a looping GIF."""
     ffmpeg = shutil.which("ffmpeg")
     if ffmpeg is None:
-        raise RuntimeError("The gif group needs ffmpeg on PATH (macOS: `brew install ffmpeg`).")
-
-    await load_view(
-        br, base_url, state, fixtures.THREAD_JUNIPER_MAIN,
-        {"palette": "solarized-dark", "accent": None, "custom_colours": {}, "texture": "topographic", "auto": False, "projects": ["Juniper"]},
-        details_open=False,
-    )
+        raise RuntimeError("The GIF groups need ffmpeg on PATH (macOS: `brew install ffmpeg`).")
     await br.eval_js(GIF_CURSOR_JS)
-    toggle_sel = '[data-chat-header] button[aria-label="Toggle thread details panel"]'
-    fold_sel = '[data-timeline-row-kind="turn-fold"] button'
-
     with tempfile.TemporaryDirectory(prefix="parley-gif-") as tmp:
-        frames: list[Path] = []
-
-        async def snap(hold: float = 1.0 / fps) -> None:
-            n = max(1, round(hold * fps))
-            png = await br.screenshot_bytes()
-            for _ in range(n):
-                f = Path(tmp) / f"f{len(frames):05d}.png"
-                f.write_bytes(png)
-                frames.append(f)
-
-        pos = [880.0, 560.0]
-
-        async def move_to(x: float, y: float, secs: float = 0.6) -> None:
-            steps = max(2, round(secs * fps))
-            sx, sy = pos
-            for i in range(1, steps + 1):
-                t = i / steps
-                e = t * t * (3 - 2 * t)
-                await _gif_place(br, sx + (x - sx) * e, sy + (y - sy) * e)
-                await snap()
-            pos[:] = [x, y]
-
-        async def click(selector: str, settle: float = 0.35) -> None:
-            for ring in (1.0, 0.6):
-                await _gif_place(br, pos[0], pos[1], ring)
-                await snap()
-            await br.eval_js(f"document.querySelector({json.dumps(selector)}).click()")
-            await asyncio.sleep(settle)
-            await _gif_place(br, pos[0], pos[1], 0.3)
-            await snap()
-            await _gif_place(br, pos[0], pos[1], 0.0)
-
-        await _gif_place(br, *pos)
-        await snap(1.6)
-
-        # Open Thread Details: the work log appears between the bubbles.
-        await move_to(*(await _gif_target(br, toggle_sel)), secs=0.8)
-        await click(toggle_sel)
-        await snap(1.4)
-
-        # Expand the "Worked for …" fold to show the tool steps.
-        await move_to(*(await _gif_target(br, fold_sel)), secs=0.7)
-        await click(fold_sel)
-        await snap(0.8)
-
-        # Open the step summary card: thoughts, searches, edits and commands.
-        steps_sel = '[data-timeline-row-kind="work-toggle"] button[aria-expanded="false"]'
-        await move_to(*(await _gif_target(br, steps_sel)), secs=0.5)
-        await click(steps_sel, settle=0.1)
-        await br.eval_js(
-            """(() => {
-                for (const b of document.querySelectorAll('[data-timeline-row-kind="thinking"] button[aria-expanded="false"]')) b.click();
-            })()"""
-        )
-        await asyncio.sleep(0.3)
-        await snap(3.2)
-
-        # Close Thread Details: back to pure conversation.
-        await move_to(*(await _gif_target(br, toggle_sel)), secs=0.7)
-        await click(toggle_sel)
-        await move_to(880.0, 560.0, secs=0.6)
-        await snap(1.0)
+        rec = GifRecorder(br, Path(tmp), fps, start)
+        await rec.place(*start)
+        await script(rec)
+        # Park the real pointer off the page so later captures show no hover.
+        await br.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": 1279, "y": 799})
 
         palette = Path(tmp) / "palette.png"
         pattern = str(Path(tmp) / "f%05d.png")
@@ -597,9 +586,120 @@ async def record_work_log_gif(
         )
 
 
+MESSENGER_GIF_THEME: dict[str, Any] = {
+    "palette": "solarized-dark", "accent": None, "custom_colours": {}, "texture": "topographic",
+    "auto": False, "projects": ["Juniper"], "hover_actions": True, "sidebar_hover": False,
+}
+
+
+async def record_work_log_gif(br: CDPBrowser, base_url: str, state: ThemeState, out_path: Path) -> None:
+    """Messenger chat -> Thread Details on (work log shown) -> off."""
+    await load_view(br, base_url, state, fixtures.THREAD_JUNIPER_MAIN, MESSENGER_GIF_THEME, details_open=False)
+    toggle_sel = '[data-chat-header] button[aria-label="Toggle thread details panel"]'
+    fold_sel = '[data-timeline-row-kind="turn-fold"] button'
+    steps_sel = '[data-timeline-row-kind="work-toggle"] button[aria-expanded="false"]'
+
+    async def script(rec: GifRecorder) -> None:
+        await rec.snap(1.6)
+        # Open Thread Details: the work log appears between the bubbles.
+        await rec.move_to_el(toggle_sel, secs=0.8)
+        await rec.click(toggle_sel)
+        await rec.snap(1.4)
+        # Expand the "Worked for …" fold to show the tool steps.
+        await rec.move_to_el(fold_sel, secs=0.7)
+        await rec.click(fold_sel)
+        await rec.snap(0.8)
+        # Open the step summary card: thoughts, searches, edits and commands.
+        await rec.move_to_el(steps_sel, secs=0.5)
+        await rec.click(steps_sel, settle=0.1)
+        await br.eval_js(
+            """(() => {
+                for (const b of document.querySelectorAll('[data-timeline-row-kind="thinking"] button[aria-expanded="false"]')) b.click();
+            })()"""
+        )
+        await asyncio.sleep(0.3)
+        await rec.snap(3.2)
+        # Close Thread Details: back to pure conversation.
+        await rec.move_to_el(toggle_sel, secs=0.7)
+        await rec.click(toggle_sel)
+        await rec.move_to(*GIF_REST, secs=0.6)
+        await rec.snap(1.0)
+
+    await record_gif(br, out_path, script)
+
+
+async def record_hover_actions_gif(br: CDPBrowser, base_url: str, state: ThemeState, out_path: Path) -> None:
+    """Messenger chat: pointing at a bubble reveals its copy/edit/fork/reply buttons."""
+    await load_view(br, base_url, state, fixtures.THREAD_JUNIPER_MAIN, MESSENGER_GIF_THEME, details_open=False)
+    agent_rows = '[data-timeline-row-kind="message"][data-message-role="assistant"]'
+    user_rows = '[data-timeline-row-kind="message"][data-message-role="user"]'
+
+    async def last(rows: str) -> str:
+        n = await br.eval_js(f"document.querySelectorAll({json.dumps(rows)}).length")
+        if not n:
+            raise RuntimeError(f"No rows match {rows}")
+        await br.eval_js(
+            f"""(() => {{
+                const all = document.querySelectorAll({json.dumps(rows)});
+                all.forEach(e => e.removeAttribute("data-parley-gif"));
+                all[all.length - 1].setAttribute("data-parley-gif", "1");
+            }})()"""
+        )
+        return f'{rows}[data-parley-gif="1"]'
+
+    async def script(rec: GifRecorder) -> None:
+        await rec.snap(1.2)
+        # Your bubble: actions fade in beside its outer bottom corner.
+        await rec.move_to_el(await last(user_rows) + " [data-user-message-bubble] p", secs=0.8)
+        await rec.watch(0.3)
+        await rec.snap(1.8)
+        # The agent's reply: its own actions appear on the other side.
+        await rec.move_to_el(await last(agent_rows), secs=0.8)
+        await rec.watch(0.3)
+        await rec.snap(1.8)
+        # Away from the bubbles: the chat is clean again.
+        await rec.move_to(*GIF_REST, secs=0.6)
+        await rec.watch(0.3)
+        await rec.snap(1.0)
+
+    await record_gif(br, out_path, script)
+
+
+async def record_sidebar_on_hover_gif(br: CDPBrowser, base_url: str, state: ThemeState, out_path: Path) -> None:
+    """--sidebar-on-hover: the sidebar slides in at the left edge and out again."""
+    await load_view(
+        br, base_url, state, fixtures.THREAD_JUNIPER_MAIN,
+        {**MESSENGER_GIF_THEME, "sidebar_hover": True}, details_open=False,
+    )
+    container = '[data-slot="sidebar"][data-side="left"] > [data-slot="sidebar-container"]'
+
+    async def script(rec: GifRecorder) -> None:
+        await rec.snap(1.4)
+        # Point at the window's left edge: the sidebar slides in over the chat.
+        await rec.move_to(4.0, GIF_REST[1], secs=1.0)  # along the empty band, past no bubble
+        await rec.watch(0.6)
+        await rec.snap(0.4)
+        # It stays while the pointer is inside it (on empty space, so no thread preview opens).
+        box = await br.eval_js(
+            f"""(() => {{
+                const r = document.querySelector({json.dumps(container)}).getBoundingClientRect();
+                return [r.left, r.top, r.width, r.height];
+            }})()"""
+        )
+        await rec.move_to(box[0] + box[2] * 0.5, GIF_REST[1] - 20, secs=0.7)
+        await rec.snap(1.2)
+        # Leave it: after a short delay it slides away and the chat takes the room again.
+        await rec.move_to(*GIF_REST, secs=0.8)
+        await rec.watch(0.8)
+        await rec.snap(1.2)
+
+    await record_gif(br, out_path, script)
+
+
 async def capture_all(args: argparse.Namespace) -> None:
     groups = set(args.only.split(",")) if args.only else {
-        "hero", "styles", "work-log", "gif", "custom", "palettes", "backgrounds", "assets"
+        "hero", "styles", "work-log", "gif", "hover-gif", "sidebar-gif", "custom", "palettes",
+        "backgrounds", "assets",
     }
     needs_app = bool(groups - {"assets"})
     srv = None
@@ -670,6 +770,16 @@ async def capture_all(args: argparse.Namespace) -> None:
             if "gif" in groups:
                 await record_work_log_gif(br, base_url, state, SHOTS_DIR / "work-log-toggle.gif")
                 print("  ✓ screenshots/work-log-toggle.gif")
+
+            # 3c. Animated hover actions in Messenger (needs ffmpeg)
+            if "hover-gif" in groups:
+                await record_hover_actions_gif(br, base_url, state, SHOTS_DIR / "hover-actions.gif")
+                print("  ✓ screenshots/hover-actions.gif")
+
+            # 3d. Animated --sidebar-on-hover (needs ffmpeg)
+            if "sidebar-gif" in groups:
+                await record_sidebar_on_hover_gif(br, base_url, state, SHOTS_DIR / "sidebar-on-hover.gif")
+                print("  ✓ screenshots/sidebar-on-hover.gif")
 
             # 4. Custom hex accent + overridden canvas/surface
             if "custom" in groups:
@@ -765,7 +875,7 @@ async def capture_all(args: argparse.Namespace) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Capture Parley README screenshots and repo PNG assets.")
-    ap.add_argument("--only", help="Comma-separated groups: hero,styles,work-log,gif,custom,palettes,backgrounds,assets")
+    ap.add_argument("--only", help="Comma-separated groups: hero,styles,work-log,gif,hover-gif,sidebar-gif,custom,palettes,backgrounds,assets")
     ap.add_argument("--app", help="Path to T3 Code.app or app.asar")
     ap.add_argument("--client-dir", help="Path to a built T3 Code web client directory")
     ap.add_argument("--chrome", help="Path to Chrome/Chromium executable")

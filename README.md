@@ -64,6 +64,10 @@ Parley lets you keep everyday coding sessions focused while turning conversation
 | --- | --- |
 | ![Default chat style in parley](screenshots/default-chat.png) | ![Messenger style with a magenta accent](screenshots/accent-magenta.png) |
 
+In Messenger projects the bubbles stay clean until you point at one: its copy, edit, fork, and reply buttons fade in beside the bubble's outer bottom corner (turn them off with `--no-hover-actions`):
+
+![Pointing at bubbles in a Messenger project: your bubble shows its action buttons on the left, the agent's reply shows its own on the right, and both hide again](screenshots/hover-actions.gif)
+
 ---
 
 ## Work log on demand
@@ -174,6 +178,10 @@ python3 install.py --sidebar-on-hover                       # Slide open sidebar
 python3 install.py --no-sidebar-on-hover                    # Keep the sidebar pinned
 ```
 
+With `--sidebar-on-hover`, the open sidebar hides off the left edge and the chat takes its room. Point at the window's left edge and it slides in over the chat; move away and it slides out again after a short delay:
+
+![--sidebar-on-hover: the pointer reaches the left edge, the sidebar slides in over the chat, and slides away again when the pointer leaves](screenshots/sidebar-on-hover.gif)
+
 **Colours & backgrounds**
 ```sh
 python3 install.py --palette nord --accent green            # Palette ID or display name + hue or #hex
@@ -208,7 +216,7 @@ Use the **Parley** control pill in the bottom-right corner to switch palettes, a
 python3 visualizer/capture.py
 ```
 
-The animated work-log GIF (`--only gif`) also needs [ffmpeg](https://ffmpeg.org) on your `PATH`; every other group is stdlib only.
+The animated GIFs (`--only gif,hover-gif,sidebar-gif`) also need [ffmpeg](https://ffmpeg.org) on your `PATH`; every other group is stdlib only.
 
 ---
 
