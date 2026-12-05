@@ -542,9 +542,9 @@ class GifRecorder:
         along = rng.uniform(0.35, 0.6)
         cx, cy = sx + dx * along + nx * bend, sy + dy * along + ny * bend
         # Long moves land a little past the target, then correct back.
-        over = min(16.0, dist * 0.035) if dist > 140 else 0.0
-        ex = x + dx / dist * over + rng.uniform(-2.5, 2.5) * (over > 0)
-        ey = y + dy / dist * over + rng.uniform(-2.5, 2.5) * (over > 0)
+        over = min(5.0, dist * 0.01) if dist > 200 else 0.0
+        ex = x + dx / dist * over + rng.uniform(-1.0, 1.0) * (over > 0)
+        ey = y + dy / dist * over + rng.uniform(-1.0, 1.0) * (over > 0)
 
         def clamp(px: float, py: float) -> tuple[float, float]:
             px = min(max(px, 1.0), 1279.0)
@@ -565,7 +565,7 @@ class GifRecorder:
             await self.snap()
         if over:
             fx, fy = clamp(ex, ey)
-            n = rng.randint(3, 5)
+            n = rng.randint(2, 3)
             for i in range(1, n + 1):
                 e = 1 - (1 - i / n) ** 2
                 await self.place(*clamp(fx + (x - fx) * e, fy + (y - fy) * e))
