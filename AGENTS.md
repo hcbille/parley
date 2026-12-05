@@ -14,13 +14,30 @@ The installer's own interview runs only in an interactive terminal. As an agent 
      ```sh
      python3 -c "import install, pathlib; print(sorted(install.project_list(pathlib.Path.home()/'.t3/userdata')))"
      ```
-4. **Ask the questions below**, a few at a time, showing the current value as the default. Skip a question when its condition doesn't hold. Use only values the user gives.
+4. **Ask the questions** in the rounds under [Asking with the question tool](#asking-with-the-question-tool). Use only values the user gives.
 5. **Show the command, then dry-run it.** Build one command from the answers, add `--dry-run`, run it, and show the user the output.
 6. **Install.** Run the same command without `--dry-run`.
 7. **Read back.** Confirm `~/.t3/userdata/themes/` holds `parley.json` plus one file per texture (and `parley-wallpaper.json` when a wallpaper was chosen), and that the install output ends with "All found". Done when both hold.
 8. **Tell the user the next step:** pick a "Parley · …" theme in T3 Code's settings; if one was already active, switch to another theme and back to reload the CSS.
 
-## The questions
+## Asking with the question tool
+
+Ask through your interactive question tool (Claude Code and T3 Code: `AskUserQuestion`), which shows clickable options and always adds an "Other" field for free text. Without such a tool, ask the same rounds in chat.
+
+The tool takes at most 4 questions per call and 2 to 4 options per question, and the user may see only the dialog. So:
+
+- Make each question stand alone: name the current value and any list the user picks from in the question text.
+- Mark the current value (from step 2) as the first option, with "(Current)" in its label. On a first install, mark the default "(Recommended)" instead.
+- When the choices outnumber 4 options, offer the 3 likeliest and tell the user in the question to type any other into "Other".
+- Ask a round, wait for the answers, then build the next round from them. Skip a question whose condition in [The options](#the-options) doesn't hold.
+
+| Round | Questions (numbers from [The options](#the-options)) | Shape |
+|---|---|---|
+| 1 | 1 projects, 2 default chat, 4 palette, 8 sidebar | 1: multi-select of up to 4 project names; "none" or extra names go in Other. 4: name every palette family from `--list-palettes` in the question text. |
+| 2 | 3 hover actions, 5 auto light/dark, 6 accent, 7 own colours | 6: the palette's own accent first, then 3 hues; a hex goes in Other. 7: "No" or "Yes"; on "Yes", ask for `slot=#hex` pairs in a follow-up. |
+| 3 | 9 wallpaper, 10 opacity | 9: "No wallpaper" first, the image path goes in Other. Ask 10 in a follow-up only when 9 got a path. |
+
+## The options
 
 Each answer maps to a flag. Ask every question so the user goes through all the options.
 
