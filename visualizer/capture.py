@@ -11,6 +11,8 @@ import argparse
 import asyncio
 import base64
 import json
+import math
+import random
 import re
 import shutil
 import subprocess
@@ -465,34 +467,44 @@ GIF_CURSOR_JS = """(() => {
 
 # Empty space below the last bubble: the pointer rests here without hovering any row.
 GIF_REST: tuple[float, float] = (1000.0, 660.0)
+# Top of that empty band: paths kept below it pass no bubble.
+BELOW_BUBBLES = 615.0
 
 
-async def _gif_target(br: CDPBrowser, selector: str) -> tuple[float, float]:
+async def _gif_target(br: CDPBrowser, selector: str) -> tuple[float, float, float, float]:
+    """Centre and size (cx, cy, w, h) of the element `selector` matches."""
     rect = await br.eval_js(
         f"""(() => {{
             const el = document.querySelector({json.dumps(selector)});
             if (!el) return null;
             const r = el.getBoundingClientRect();
-            return [r.left + r.width / 2, r.top + r.height / 2];
+            return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height];
         }})()"""
     )
     if not rect:
         raise RuntimeError(f"GIF target not found: {selector}")
-    return float(rect[0]), float(rect[1])
+    return float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3])
 
 
 class GifRecorder:
     """Moves a drawn cursor (and the real pointer, so CSS :hover fires) and collects frames.
 
+    Pointer moves imitate a hand on a mouse: a curved path, a minimum-jerk speed
+    profile (slow start, fast middle, slow arrival), a duration that grows with
+    the log of the distance (Fitts's law), a small overshoot and correction on
+    long moves, imprecise aim inside the target, and slight tremor. The random
+    choices come from a seeded generator, so a rerun records the same GIF.
+
     Frames come from CDP screenshots; ffmpeg (not Python stdlib) assembles the GIF.
     """
 
-    def __init__(self, br: CDPBrowser, frames_dir: Path, fps: int, start: tuple[float, float]):
+    def __init__(self, br: CDPBrowser, frames_dir: Path, fps: int, start: tuple[float, float], seed: str):
         self.br = br
         self.frames_dir = frames_dir
         self.fps = fps
         self.pos = list(start)
         self.count = 0
+        self.rng = random.Random(seed)
 
     async def snap(self, hold: Optional[float] = None) -> None:
         n = max(1, round((hold or 1.0 / self.fps) * self.fps))
@@ -514,21 +526,62 @@ class GifRecorder:
         )
         await self.br.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y})
 
-    async def move_to(self, x: float, y: float, secs: float = 0.6) -> None:
-        steps = max(2, round(secs * self.fps))
+    async def move_to(self, x: float, y: float, *, min_y: Optional[float] = None) -> None:
+        """Move like a hand would. `min_y` keeps the whole path at or below that line."""
+        rng = self.rng
         sx, sy = self.pos
+        dx, dy = x - sx, y - sy
+        dist = math.hypot(dx, dy)
+        if dist < 1:
+            return
+        secs = 0.2 + 0.11 * math.log2(1 + dist / 24) + rng.uniform(-0.04, 0.06)
+        steps = max(3, round(secs * self.fps))
+        # A wrist pivots, so the path bows to one side of the straight line.
+        nx, ny = -dy / dist, dx / dist
+        bend = rng.uniform(0.05, 0.14) * rng.choice((-1, 1)) * dist
+        along = rng.uniform(0.35, 0.6)
+        cx, cy = sx + dx * along + nx * bend, sy + dy * along + ny * bend
+        # Long moves land a little past the target, then correct back.
+        over = min(16.0, dist * 0.035) if dist > 140 else 0.0
+        ex = x + dx / dist * over + rng.uniform(-2.5, 2.5) * (over > 0)
+        ey = y + dy / dist * over + rng.uniform(-2.5, 2.5) * (over > 0)
+
+        def clamp(px: float, py: float) -> tuple[float, float]:
+            px = min(max(px, 1.0), 1279.0)
+            py = min(max(py, 1.0), 799.0)
+            if min_y is not None:
+                py = max(py, min_y)
+            return px, py
+
         for i in range(1, steps + 1):
             t = i / steps
-            e = t * t * (3 - 2 * t)
-            await self.place(sx + (x - sx) * e, sy + (y - sy) * e)
+            e = t * t * t * (10 - 15 * t + 6 * t * t)  # minimum-jerk position profile
+            px = (1 - e) ** 2 * sx + 2 * (1 - e) * e * cx + e * e * ex
+            py = (1 - e) ** 2 * sy + 2 * (1 - e) * e * cy + e * e * ey
+            if i < steps:
+                px += rng.gauss(0, 0.5)
+                py += rng.gauss(0, 0.5)
+            await self.place(*clamp(px, py))
             await self.snap()
-        self.pos = [x, y]
+        if over:
+            fx, fy = clamp(ex, ey)
+            n = rng.randint(3, 5)
+            for i in range(1, n + 1):
+                e = 1 - (1 - i / n) ** 2
+                await self.place(*clamp(fx + (x - fx) * e, fy + (y - fy) * e))
+                await self.snap()
+        self.pos = list(clamp(x, y))
 
-    async def move_to_el(self, selector: str, secs: float = 0.6) -> None:
-        await self.move_to(*(await _gif_target(self.br, selector)), secs=secs)
+    async def move_to_el(self, selector: str, *, aim: float = 0.25, min_y: Optional[float] = None) -> None:
+        """Move to a point near the element's centre: within `aim` of its width and height."""
+        cx, cy, w, h = await _gif_target(self.br, selector)
+        x = cx + self.rng.uniform(-aim, aim) * w
+        y = cy + self.rng.uniform(-aim, aim) * h
+        await self.move_to(x, y, min_y=min_y)
 
     async def click(self, selector: str, settle: float = 0.35) -> None:
         x, y = self.pos
+        await self.snap(self.rng.uniform(0.12, 0.3))  # a beat to confirm the target before pressing
         for ring in (1.0, 0.6):
             await self.place(x, y, ring)
             await self.snap()
@@ -553,7 +606,7 @@ async def record_gif(
     out_path: Path,
     script: Any,
     *,
-    fps: int = 15,
+    fps: int = 20,
     width: int = 960,
     start: tuple[float, float] = GIF_REST,
 ) -> None:
@@ -563,7 +616,7 @@ async def record_gif(
         raise RuntimeError("The GIF groups need ffmpeg on PATH (macOS: `brew install ffmpeg`).")
     await br.eval_js(GIF_CURSOR_JS)
     with tempfile.TemporaryDirectory(prefix="parley-gif-") as tmp:
-        rec = GifRecorder(br, Path(tmp), fps, start)
+        rec = GifRecorder(br, Path(tmp), fps, start, seed=out_path.name)
         await rec.place(*start)
         await script(rec)
         # Park the real pointer off the page so later captures show no hover.
@@ -602,15 +655,15 @@ async def record_work_log_gif(br: CDPBrowser, base_url: str, state: ThemeState, 
     async def script(rec: GifRecorder) -> None:
         await rec.snap(1.6)
         # Open Thread Details: the work log appears between the bubbles.
-        await rec.move_to_el(toggle_sel, secs=0.8)
+        await rec.move_to_el(toggle_sel)
         await rec.click(toggle_sel)
         await rec.snap(1.4)
         # Expand the "Worked for …" fold to show the tool steps.
-        await rec.move_to_el(fold_sel, secs=0.7)
+        await rec.move_to_el(fold_sel)
         await rec.click(fold_sel)
         await rec.snap(0.8)
         # Open the step summary card: thoughts, searches, edits and commands.
-        await rec.move_to_el(steps_sel, secs=0.5)
+        await rec.move_to_el(steps_sel)
         await rec.click(steps_sel, settle=0.1)
         await br.eval_js(
             """(() => {
@@ -620,9 +673,9 @@ async def record_work_log_gif(br: CDPBrowser, base_url: str, state: ThemeState, 
         await asyncio.sleep(0.3)
         await rec.snap(3.2)
         # Close Thread Details: back to pure conversation.
-        await rec.move_to_el(toggle_sel, secs=0.7)
+        await rec.move_to_el(toggle_sel)
         await rec.click(toggle_sel)
-        await rec.move_to(*GIF_REST, secs=0.6)
+        await rec.move_to(*GIF_REST)
         await rec.snap(1.0)
 
     await record_gif(br, out_path, script)
@@ -650,15 +703,15 @@ async def record_hover_actions_gif(br: CDPBrowser, base_url: str, state: ThemeSt
     async def script(rec: GifRecorder) -> None:
         await rec.snap(1.2)
         # Your bubble: actions fade in beside its outer bottom corner.
-        await rec.move_to_el(await last(user_rows) + " [data-user-message-bubble] p", secs=0.8)
+        await rec.move_to_el(await last(user_rows) + " [data-user-message-bubble] p")
         await rec.watch(0.3)
         await rec.snap(1.8)
         # The agent's reply: its own actions appear on the other side.
-        await rec.move_to_el(await last(agent_rows), secs=0.8)
+        await rec.move_to_el(await last(agent_rows) + " p")
         await rec.watch(0.3)
         await rec.snap(1.8)
         # Away from the bubbles: the chat is clean again.
-        await rec.move_to(*GIF_REST, secs=0.6)
+        await rec.move_to(*GIF_REST)
         await rec.watch(0.3)
         await rec.snap(1.0)
 
@@ -676,7 +729,7 @@ async def record_sidebar_on_hover_gif(br: CDPBrowser, base_url: str, state: Them
     async def script(rec: GifRecorder) -> None:
         await rec.snap(1.4)
         # Point at the window's left edge: the sidebar slides in over the chat.
-        await rec.move_to(4.0, GIF_REST[1], secs=1.0)  # along the empty band, past no bubble
+        await rec.move_to(1.0, GIF_REST[1], min_y=BELOW_BUBBLES)  # the edge is a wall: no overshoot past it
         await rec.watch(0.6)
         await rec.snap(0.4)
         # It stays while the pointer is inside it (on empty space, so no thread preview opens).
@@ -686,10 +739,10 @@ async def record_sidebar_on_hover_gif(br: CDPBrowser, base_url: str, state: Them
                 return [r.left, r.top, r.width, r.height];
             }})()"""
         )
-        await rec.move_to(box[0] + box[2] * 0.5, GIF_REST[1] - 20, secs=0.7)
+        await rec.move_to(box[0] + box[2] * 0.45, GIF_REST[1] - 20, min_y=BELOW_BUBBLES)
         await rec.snap(1.2)
         # Leave it: after a short delay it slides away and the chat takes the room again.
-        await rec.move_to(*GIF_REST, secs=0.8)
+        await rec.move_to(*GIF_REST, min_y=BELOW_BUBBLES)
         await rec.watch(0.8)
         await rec.snap(1.2)
 
