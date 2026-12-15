@@ -1123,9 +1123,10 @@
   & [data-chat-composer-body] {
     padding: 12px 60px 12px 20px !important;                             /* right: room for the button */
   }
-  /* while empty and not dictating, reserve room for model picker + mic + send
-     so long project names ellipsize cleanly instead of colliding with them */
-  & [data-chat-composer-surface]:has([data-chat-composer-body] div.text-placeholder):not(:has([data-slot="voice-input-pill"])) [data-chat-composer-body] {
+  /* while empty and not showing a wide footer row (dictation or compact toggle),
+     reserve room for model picker + mic + send so long project names ellipsize
+     cleanly instead of colliding with them */
+  & [data-chat-composer-surface]:has([data-chat-composer-body] div.text-placeholder):not(:has([data-slot="voice-input-pill"], [data-chat-composer-compact-send])) [data-chat-composer-body] {
     padding-right: 176px !important;
   }
   & .composer-tiptap {
@@ -1171,10 +1172,11 @@
     + :not(:last-child, [data-slot="voice-input-pill"]) {
     display: none !important;
   }
-  /* while dictating (or showing a dictation error), the recording bar is too
-     wide for the corner: the buttons become their own row under the text and
-     the pill grows to two lines until you finish. */
-  & [data-chat-composer-surface]:has([data-slot="voice-input-pill"]) {
+  /* while dictating (or showing a dictation error) or the compact-before-send
+     toggle ("Compact 202k" / "Keep 202k"), the controls are too wide for the
+     corner: the buttons become their own row under the text and the pill grows
+     to two lines until they clear. */
+  & [data-chat-composer-surface]:has([data-slot="voice-input-pill"], [data-chat-composer-compact-send]) {
     & [data-chat-composer-body] {
       padding-right: 20px !important;
     }
